@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Add MIT license required by HACS.
+- Add HACS validation and pytest CI workflows.
+
 ## 0.1.0
 
 - Initial Home Assistant custom integration for the WarmthPilot bridge.
