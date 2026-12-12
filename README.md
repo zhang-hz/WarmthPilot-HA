@@ -7,7 +7,7 @@ the WarmthPilot Go service, executes the service's single allowed write
 the bridge connection or a core sensor fails.
 
 This repository contains only the Home Assistant integration. The Go control
-service / PWA live in [WarmthPilot](https://github.com/zhang-hz/WarmthPilot).
+service and PWA are maintained separately from this repository.
 
 [![Open your Home Assistant instance and open the repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=zhang-hz&repository=WarmthPilot-HA&category=integration)
 
