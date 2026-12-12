@@ -1,0 +1,177 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "连接 WarmthPilot 桥接服务",
+        "description": "填写 Go 服务端地址、Bridge Token 与美的/传感器实体。保存前会用 GET /internal/v1/bridge/ping 验证 Token。HTTP 仅允许回环、Tailscale CGNAT 或 .ts.net 地址。",
+        "data": {
+          "server_url": "服务端 URL",
+          "bridge_token": "Bridge Token（至少 32 字符）",
+          "climate_entity": "美的 climate 实体",
+          "supply_temp_entity": "主机出水温度实体",
+          "return_temp_entity": "主机回水温度实体",
+          "floor_return_temp_entity": "分水器回水温度实体",
+          "indoor_temp_entity": "主控室温实体",
+          "secondary_indoor_temp_entity": "可选第二室温实体",
+          "compressor_demand_entity": "压缩机能力需求实体",
+          "outdoor_fallback_entity": "可选 HA 备用室外温度实体"
+        }
+      },
+      "safety": {
+        "title": "安全兜底与轮询设置",
+        "description": "设置轮询、超时、本地硬限幅、三点安全曲线与通知。安全曲线室外点默认 15°C→27°C、5°C→31°C、-5°C→35°C。{network_warning}",
+        "data": {
+          "notify_service": "可选通知服务（notify.*）",
+          "poll_interval_sec": "轮询周期（秒）",
+          "heartbeat_timeout_sec": "心跳超时（秒）",
+          "sensor_timeout_sec": "传感器超时（秒）",
+          "min_target_c": "本地最小目标水温（°C）",
+          "max_target_c": "本地最大目标水温（°C）",
+          "safe_curve_1_outdoor_c": "安全曲线点 1 室外温度（°C）",
+          "safe_curve_1_supply_c": "安全曲线点 1 供水温度（°C）",
+          "safe_curve_2_outdoor_c": "安全曲线点 2 室外温度（°C）",
+          "safe_curve_2_supply_c": "安全曲线点 2 供水温度（°C）",
+          "safe_curve_3_outdoor_c": "安全曲线点 3 室外温度（°C）",
+          "safe_curve_3_supply_c": "安全曲线点 3 供水温度（°C）",
+          "default_outdoor_c": "默认室外温度（°C）",
+          "weather_cache_max_age_sec": "服务端室外缓存有效期（秒）",
+          "max_command_age_sec": "命令最大年龄（秒）"
+        }
+      },
+      "reauth": {
+        "title": "重新认证 WarmthPilot 桥接",
+        "description": "服务端拒绝了 Bridge Token。请填写当前连接信息；保存后会重载桥接，但 entry 与实体 ID 保持不变。{network_warning}",
+        "data": {
+          "server_url": "服务端 URL",
+          "bridge_token": "Bridge Token（至少 32 字符）",
+          "climate_entity": "美的 climate 实体",
+          "supply_temp_entity": "主机出水温度实体",
+          "return_temp_entity": "主机回水温度实体",
+          "floor_return_temp_entity": "分水器回水温度实体",
+          "indoor_temp_entity": "主控室温实体",
+          "secondary_indoor_temp_entity": "可选第二室温实体",
+          "compressor_demand_entity": "压缩机能力需求实体",
+          "outdoor_fallback_entity": "可选 HA 备用室外温度实体"
+        }
+      },
+      "reconfigure": {
+        "title": "重新配置 WarmthPilot 桥接",
+        "description": "修改服务端 URL、Bridge Token 与实体选择。保存后会重载桥接，但 entry 与实体 ID 保持不变。{network_warning}",
+        "data": {
+          "server_url": "服务端 URL",
+          "bridge_token": "Bridge Token（至少 32 字符）",
+          "climate_entity": "美的 climate 实体",
+          "supply_temp_entity": "主机出水温度实体",
+          "return_temp_entity": "主机回水温度实体",
+          "floor_return_temp_entity": "分水器回水温度实体",
+          "indoor_temp_entity": "主控室温实体",
+          "secondary_indoor_temp_entity": "可选第二室温实体",
+          "compressor_demand_entity": "压缩机能力需求实体",
+          "outdoor_fallback_entity": "可选 HA 备用室外温度实体"
+        }
+      }
+    },
+    "error": {
+      "required": "此项为必填。",
+      "unknown_field": "包含未知配置字段，请升级集成或检查配置。",
+      "invalid_entity": "实体 ID 或实体域不合法。",
+      "entity_not_found": "该实体当前不存在，请先在 Home Assistant 中创建。",
+      "invalid_number": "请输入有限数值。",
+      "out_of_range": "数值超出允许范围。",
+      "invalid_url": "服务端 URL 格式不合法；只允许 scheme://host[:port]，不能包含路径、查询或用户信息。",
+      "http_public_not_allowed": "HTTP 只允许回环、Tailscale CGNAT（100.64.0.0/10）或 .ts.net 域名；公网地址必须使用 HTTPS。",
+      "token_too_short": "Bridge Token 至少需要 32 个字符。",
+      "invalid_token": "Bridge Token 只能包含可打印 ASCII 字符，不能有空格。",
+      "invalid_curve": "安全曲线必须正好包含 3 个点，且每点都有室外温度与供水温度。",
+      "duplicate_curve_outdoor": "安全曲线的室外温度不能重复。",
+      "invalid_notify_service": "通知服务格式必须为 notify.<service>。",
+      "min_not_less_than_max": "最小目标水温必须小于最大目标水温。",
+      "invalid_auth": "Bridge Token 被服务端拒绝（401/403），请检查 Token 后重试。",
+      "invalid_response": "服务端响应不是合法的 WarmthPilot 桥接协议（API 版本或字段错误）。",
+      "cannot_connect": "无法验证桥接服务：服务端返回错误状态。请检查 URL、服务状态或稍后重试。",
+      "entity_not_supported": "该 climate 实体不支持设置单一目标温度。",
+      "timeout_must_exceed_poll": "轮询周期必须小于该超时阈值。"
+    },
+    "abort": {
+      "already_configured": "WarmthPilot 桥接已配置；每个 Home Assistant 只允许一个实例。",
+      "connection_step_missing": "连接步骤数据丢失，请重新开始配置。"
+    },
+    "create_entry": {
+      "title": "WarmthPilot 热泵桥接"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WarmthPilot 桥接安全设置",
+        "description": "修改轮询、超时、本地硬限幅、三点安全曲线与通知服务。保存后集成会重载，但设备与实体 ID 保持不变。连接 URL、Bridge Token 与实体选择不在此处修改。",
+        "data": {
+          "notify_service": "可选通知服务（notify.*）",
+          "poll_interval_sec": "轮询周期（秒）",
+          "heartbeat_timeout_sec": "心跳超时（秒）",
+          "sensor_timeout_sec": "传感器超时（秒）",
+          "min_target_c": "本地最小目标水温（°C）",
+          "max_target_c": "本地最大目标水温（°C）",
+          "safe_curve_1_outdoor_c": "安全曲线点 1 室外温度（°C）",
+          "safe_curve_1_supply_c": "安全曲线点 1 供水温度（°C）",
+          "safe_curve_2_outdoor_c": "安全曲线点 2 室外温度（°C）",
+          "safe_curve_2_supply_c": "安全曲线点 2 供水温度（°C）",
+          "safe_curve_3_outdoor_c": "安全曲线点 3 室外温度（°C）",
+          "safe_curve_3_supply_c": "安全曲线点 3 供水温度（°C）",
+          "default_outdoor_c": "默认室外温度（°C）",
+          "weather_cache_max_age_sec": "服务端室外缓存有效期（秒）",
+          "max_command_age_sec": "命令最大年龄（秒）"
+        }
+      }
+    },
+    "error": {
+      "required": "此项为必填。",
+      "unknown_field": "包含未知配置字段，请升级集成或检查配置。",
+      "invalid_entity": "实体 ID 或实体域不合法。",
+      "invalid_number": "请输入有限数值。",
+      "out_of_range": "数值超出允许范围。",
+      "invalid_curve": "安全曲线必须正好包含 3 个点，且每点都有室外温度与供水温度。",
+      "duplicate_curve_outdoor": "安全曲线的室外温度不能重复。",
+      "invalid_notify_service": "通知服务格式必须为 notify.<service>。",
+      "min_not_less_than_max": "最小目标水温必须小于最大目标水温。",
+      "timeout_must_exceed_poll": "轮询周期必须小于该超时阈值。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bridge_state": {
+        "name": "桥接状态",
+        "state": {
+          "CONNECTED": "已连接",
+          "DISCONNECTED": "已断开",
+          "SAFE_FALLBACK": "安全兜底",
+          "SENSOR_FAULT": "传感器故障",
+          "CONFIG_ERROR": "配置错误"
+        }
+      },
+      "last_heartbeat": {
+        "name": "最后成功心跳"
+      },
+      "last_command": {
+        "name": "最后命令"
+      },
+      "server_fsm": {
+        "name": "服务端 FSM"
+      },
+      "effective_outdoor": {
+        "name": "兜底室外温度"
+      },
+      "safe_target": {
+        "name": "最近安全目标"
+      }
+    },
+    "binary_sensor": {
+      "server_connected": {
+        "name": "服务端已连接"
+      },
+      "safe_fallback_active": {
+        "name": "安全兜底已启用"
+      }
+    }
+  }
+}

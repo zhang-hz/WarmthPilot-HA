@@ -1,0 +1,177 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the WarmthPilot bridge",
+        "description": "Enter the Go service URL, Bridge Token, and Midea/sensor entities. The token is verified with GET /internal/v1/bridge/ping before saving. Plain HTTP is only allowed for loopback, Tailscale CGNAT, or .ts.net hosts.",
+        "data": {
+          "server_url": "Server URL",
+          "bridge_token": "Bridge Token (at least 32 characters)",
+          "climate_entity": "Midea climate entity",
+          "supply_temp_entity": "Heat pump supply temperature entity",
+          "return_temp_entity": "Heat pump return temperature entity",
+          "floor_return_temp_entity": "Floor manifold return temperature entity",
+          "indoor_temp_entity": "Primary indoor temperature entity",
+          "secondary_indoor_temp_entity": "Optional secondary indoor temperature entity",
+          "compressor_demand_entity": "Compressor demand entity",
+          "outdoor_fallback_entity": "Optional HA outdoor fallback entity"
+        }
+      },
+      "safety": {
+        "title": "Safety fallback and polling",
+        "description": "Configure polling, timeouts, local hard limits, the three-point safety curve, and notifications. Default curve: outdoor 15°C → 27°C, 5°C → 31°C, -5°C → 35°C. {network_warning}",
+        "data": {
+          "notify_service": "Optional notify service (notify.*)",
+          "poll_interval_sec": "Poll interval (seconds)",
+          "heartbeat_timeout_sec": "Heartbeat timeout (seconds)",
+          "sensor_timeout_sec": "Sensor timeout (seconds)",
+          "min_target_c": "Local minimum target temperature (°C)",
+          "max_target_c": "Local maximum target temperature (°C)",
+          "safe_curve_1_outdoor_c": "Safety curve point 1 outdoor temperature (°C)",
+          "safe_curve_1_supply_c": "Safety curve point 1 supply temperature (°C)",
+          "safe_curve_2_outdoor_c": "Safety curve point 2 outdoor temperature (°C)",
+          "safe_curve_2_supply_c": "Safety curve point 2 supply temperature (°C)",
+          "safe_curve_3_outdoor_c": "Safety curve point 3 outdoor temperature (°C)",
+          "safe_curve_3_supply_c": "Safety curve point 3 supply temperature (°C)",
+          "default_outdoor_c": "Default outdoor temperature (°C)",
+          "weather_cache_max_age_sec": "Server outdoor cache maximum age (seconds)",
+          "max_command_age_sec": "Maximum command age (seconds)"
+        }
+      },
+      "reauth": {
+        "title": "Re-authenticate WarmthPilot bridge",
+        "description": "The server rejected the Bridge Token. Enter the current connection details; saving reloads the bridge without changing its entry or entity IDs. {network_warning}",
+        "data": {
+          "server_url": "Server URL",
+          "bridge_token": "Bridge Token (at least 32 characters)",
+          "climate_entity": "Midea climate entity",
+          "supply_temp_entity": "Heat pump supply temperature entity",
+          "return_temp_entity": "Heat pump return temperature entity",
+          "floor_return_temp_entity": "Floor manifold return temperature entity",
+          "indoor_temp_entity": "Primary indoor temperature entity",
+          "secondary_indoor_temp_entity": "Optional secondary indoor temperature entity",
+          "compressor_demand_entity": "Compressor demand entity",
+          "outdoor_fallback_entity": "Optional HA outdoor fallback entity"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure WarmthPilot bridge",
+        "description": "Update the server URL, Bridge Token, and entity assignments. Saving reloads the bridge without changing its entry or entity IDs. {network_warning}",
+        "data": {
+          "server_url": "Server URL",
+          "bridge_token": "Bridge Token (at least 32 characters)",
+          "climate_entity": "Midea climate entity",
+          "supply_temp_entity": "Heat pump supply temperature entity",
+          "return_temp_entity": "Heat pump return temperature entity",
+          "floor_return_temp_entity": "Floor manifold return temperature entity",
+          "indoor_temp_entity": "Primary indoor temperature entity",
+          "secondary_indoor_temp_entity": "Optional secondary indoor temperature entity",
+          "compressor_demand_entity": "Compressor demand entity",
+          "outdoor_fallback_entity": "Optional HA outdoor fallback entity"
+        }
+      }
+    },
+    "error": {
+      "required": "This field is required.",
+      "unknown_field": "Unknown configuration field; update the integration or check the configuration.",
+      "invalid_entity": "The entity ID or domain is invalid.",
+      "entity_not_found": "This entity does not exist yet; create it in Home Assistant first.",
+      "invalid_number": "Enter a finite number.",
+      "out_of_range": "The value is outside the allowed range.",
+      "invalid_url": "The server URL must be scheme://host[:port] with no path, query, or user information.",
+      "http_public_not_allowed": "Plain HTTP is only allowed for loopback, Tailscale CGNAT (100.64.0.0/10), or .ts.net hosts; public addresses require HTTPS.",
+      "token_too_short": "The Bridge Token must contain at least 32 characters.",
+      "invalid_token": "The Bridge Token must contain only printable ASCII characters and no spaces.",
+      "invalid_curve": "The safety curve must contain exactly three points, each with an outdoor and a supply temperature.",
+      "duplicate_curve_outdoor": "Safety curve outdoor temperatures must be unique.",
+      "invalid_notify_service": "The notify service must use the notify.<service> format.",
+      "min_not_less_than_max": "The minimum target temperature must be lower than the maximum.",
+      "invalid_auth": "The server rejected the Bridge Token (401/403); check the token and try again.",
+      "invalid_response": "The server response is not a valid WarmthPilot bridge protocol response (API version or field error).",
+      "cannot_connect": "Could not verify the bridge service; the server returned an error status. Check the URL and server, then try again.",
+      "entity_not_supported": "The climate entity does not support setting a single target temperature.",
+      "timeout_must_exceed_poll": "The poll interval must be shorter than this timeout."
+    },
+    "abort": {
+      "already_configured": "The WarmthPilot bridge is already configured; only one instance is allowed per Home Assistant.",
+      "connection_step_missing": "The connection step data is missing; restart the configuration."
+    },
+    "create_entry": {
+      "title": "WarmthPilot Heatpump Bridge"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WarmthPilot bridge safety settings",
+        "description": "Change polling, timeouts, local hard limits, the three-point safety curve, and the notification service. Saving reloads the integration while keeping device and entity IDs stable. The connection URL, Bridge Token, and entity selection are not changed here.",
+        "data": {
+          "notify_service": "Optional notify service (notify.*)",
+          "poll_interval_sec": "Poll interval (seconds)",
+          "heartbeat_timeout_sec": "Heartbeat timeout (seconds)",
+          "sensor_timeout_sec": "Sensor timeout (seconds)",
+          "min_target_c": "Local minimum target temperature (°C)",
+          "max_target_c": "Local maximum target temperature (°C)",
+          "safe_curve_1_outdoor_c": "Safety curve point 1 outdoor temperature (°C)",
+          "safe_curve_1_supply_c": "Safety curve point 1 supply temperature (°C)",
+          "safe_curve_2_outdoor_c": "Safety curve point 2 outdoor temperature (°C)",
+          "safe_curve_2_supply_c": "Safety curve point 2 supply temperature (°C)",
+          "safe_curve_3_outdoor_c": "Safety curve point 3 outdoor temperature (°C)",
+          "safe_curve_3_supply_c": "Safety curve point 3 supply temperature (°C)",
+          "default_outdoor_c": "Default outdoor temperature (°C)",
+          "weather_cache_max_age_sec": "Server outdoor cache maximum age (seconds)",
+          "max_command_age_sec": "Maximum command age (seconds)"
+        }
+      }
+    },
+    "error": {
+      "required": "This field is required.",
+      "unknown_field": "Unknown configuration field; update the integration or check the configuration.",
+      "invalid_entity": "The entity ID or domain is invalid.",
+      "invalid_number": "Enter a finite number.",
+      "out_of_range": "The value is outside the allowed range.",
+      "invalid_curve": "The safety curve must contain exactly three points, each with an outdoor and a supply temperature.",
+      "duplicate_curve_outdoor": "Safety curve outdoor temperatures must be unique.",
+      "invalid_notify_service": "The notify service must use the notify.<service> format.",
+      "min_not_less_than_max": "The minimum target temperature must be lower than the maximum.",
+      "timeout_must_exceed_poll": "The poll interval must be shorter than this timeout."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bridge_state": {
+        "name": "Bridge state",
+        "state": {
+          "CONNECTED": "Connected",
+          "DISCONNECTED": "Disconnected",
+          "SAFE_FALLBACK": "Safe fallback",
+          "SENSOR_FAULT": "Sensor fault",
+          "CONFIG_ERROR": "Configuration error"
+        }
+      },
+      "last_heartbeat": {
+        "name": "Last successful heartbeat"
+      },
+      "last_command": {
+        "name": "Last command"
+      },
+      "server_fsm": {
+        "name": "Server FSM"
+      },
+      "effective_outdoor": {
+        "name": "Fallback outdoor temperature"
+      },
+      "safe_target": {
+        "name": "Last safety target"
+      }
+    },
+    "binary_sensor": {
+      "server_connected": {
+        "name": "Server connected"
+      },
+      "safe_fallback_active": {
+        "name": "Safe fallback active"
+      }
+    }
+  }
+}
