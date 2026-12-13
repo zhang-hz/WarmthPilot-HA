@@ -17,7 +17,7 @@
 - 一个 active episode 内最多调用一次安全目标服务；HA 重启恢复 active episode 后
   不会再次调用。
 - 恢复必须同时满足：本轮成功心跳、三个核心传感器新鲜、climate 模式/目标可读。
-- 非核心输入（comp_demand、floor return）缺失不会单独触发安全兜底。
+- 非核心输入（comp_freq_hz、floor return）缺失不会单独触发安全兜底。
 - 安全命令失败仍保持 SAFE_FALLBACK 告警，不进入快速重试。
 """
 
