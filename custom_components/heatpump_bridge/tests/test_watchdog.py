@@ -76,6 +76,7 @@ async def _evaluate(
     cache: OutdoorCache | None = None,
     fallback: float | None = None,
     reported_target_c: float | None = 33.0,
+    allow_writes: bool = True,
 ) -> str:
     return await watchdog.async_evaluate(
         now,
@@ -86,6 +87,7 @@ async def _evaluate(
         outdoor_cache=cache,
         fallback_outdoor_c=fallback,
         reported_target_c=reported_target_c,
+        allow_writes=allow_writes,
     )
 
 
@@ -936,3 +938,35 @@ async def test_server_epoch_change_resets_ack_state(base_config: dict) -> None:
     assert store.data is not None
     assert store.data["server_instance_id"] == "server-b"
     assert store.data["last_applied_command_id"] is None
+
+
+@pytest.mark.asyncio
+async def test_observe_mode_never_enters_fallback_or_writes(base_config: dict) -> None:
+    t0 = utc(2026, 1, 2, 12)
+    store = MemoryStore()
+    service = FakeServiceCaller()
+    watchdog, notifier = _make_watchdog(base_config, store, service)
+    await watchdog.async_initialize(t0)
+
+    state = await _evaluate(
+        watchdog,
+        t0 + timedelta(seconds=301),
+        heartbeat_success=False,
+        error=ErrorKind.TIMEOUT,
+        allow_writes=False,
+    )
+    assert state == STATE_DISCONNECTED
+    assert service.calls == []
+    assert watchdog.episode is None
+    assert notifier.created == []
+
+    state = await _evaluate(
+        watchdog,
+        t0 + timedelta(seconds=302),
+        core=_invalid_core(t0 + timedelta(seconds=302), "t_sup_hp", age_sec=301),
+        allow_writes=False,
+    )
+    assert state == STATE_SENSOR_FAULT
+    assert service.calls == []
+    assert watchdog.episode is None
+    assert notifier.created == []

@@ -74,6 +74,21 @@ token or entity assignments without changing the entry ID or entity IDs.
 `server_url` must be HTTPS, or HTTP only for loopback, Tailscale CGNAT
 (`100.64.0.0/10`) or `.ts.net` hosts.
 
+## Mode linkage
+
+The plugin has no separate mode switch. It follows the Go main program's
+`run_mode`:
+
+- Before the first successful response, and while the main program is in
+  `DATA_COLLECTION`, the bridge is **observe-only**: snapshots continue, but no
+  `climate.set_temperature` call is made for control, echo probes/restores or
+  the local safety fallback, and unexecuted commands are not ACKed.
+- `ACTIVE_CONTROL` enables writes; normal control still requires the server FSM
+  to be `ACTIVE_CONTROL`.
+- On disconnect the last successful mode is used: last observe/unknown never
+  writes; last active may use the existing one-shot local fallback.
+- `bridge_state` exposes `effective_mode` / `writes_allowed`.
+
 ## Safety boundary
 
 - The only device write is `climate.set_temperature`.

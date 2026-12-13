@@ -8,6 +8,15 @@
 - Document that a device which silently stops while its entity stays available
   cannot be detected by data age in this mode.
 
+## 0.2.2
+
+- Link the bridge write gate to the Go main program `run_mode`.
+- Default/unknown is observe: snapshots continue but no control, echo-probe,
+  echo-restore or local-fallback writes are issued, and commands are not ACKed.
+- `DATA_COLLECTION` blocks every write; `ACTIVE_CONTROL` enables normal writes.
+- Disconnects use the last successful mode; observe/unknown never falls back.
+- `bridge_state` exposes `effective_mode` / `writes_allowed`.
+
 ## 0.2.1
 
 - Add three optional auxiliary indoor temperature sensors

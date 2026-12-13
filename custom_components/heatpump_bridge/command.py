@@ -242,6 +242,28 @@ class CommandExecutor:
             applied=True,
         )
 
+    def suppress_for_mode(
+        self, command: CommandData | None, run_mode: str
+    ) -> CommandExecutionResult:
+        """Record a command discarded because the main program is not active.
+
+        Observation mode applies to every command type, including echo probes.
+        No ACK candidate is produced; the server command expires unacknowledged.
+        """
+        if command is None:
+            return CommandExecutionResult(outcome="none")
+        _LOGGER.info(
+            "主程序模式 %s 为观察模式，抑制命令 %s（不写入、不 ACK）",
+            run_mode,
+            command.id,
+        )
+        return CommandExecutionResult(
+            outcome="suppressed",
+            command_id=command.id,
+            target_c=command.target_temp_c,
+            error=f"主程序模式 {run_mode} 不允许写入",
+        )
+
     def suppress(self, command: CommandData | None) -> CommandExecutionResult:
         """Record a command discarded because a safe fallback episode is active."""
         if command is None:

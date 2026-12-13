@@ -109,9 +109,12 @@ def test_safety_defaults_and_ranges() -> None:
 
 
 def test_availability_freshness_accepts_only_bool() -> None:
-    assert validate_safety({CONF_AVAILABILITY_FRESHNESS: True})[
-        CONF_AVAILABILITY_FRESHNESS
-    ] is True
+    assert (
+        validate_safety({CONF_AVAILABILITY_FRESHNESS: True})[
+            CONF_AVAILABILITY_FRESHNESS
+        ]
+        is True
+    )
     for bad in (1, 0, "true", None):
         with pytest.raises(ConfigValidationError) as err:
             validate_safety({CONF_AVAILABILITY_FRESHNESS: bad})

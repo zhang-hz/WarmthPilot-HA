@@ -441,6 +441,7 @@ class SafeWatchdog:
         outdoor_cache: OutdoorCache | None,
         fallback_outdoor_c: float | None,
         reported_target_c: float | None,
+        allow_writes: bool = True,
     ) -> str:
         """Evaluate one poll and drive the episode state machine.
 
@@ -472,6 +473,13 @@ class SafeWatchdog:
 
         if faults:
             detail = "核心传感器不可用超过阈值: " + ", ".join(faults)
+            if not allow_writes:
+                self._set_state(
+                    STATE_SENSOR_FAULT,
+                    f"{detail}；主程序未处于 ACTIVE_CONTROL，观察模式跳过安全兜底写入",
+                )
+                _LOGGER.info("观察模式：核心传感器故障，跳过安全兜底写入")
+                return self._state
             await self._enter_episode(
                 now_utc,
                 reason_code=FALLBACK_REASON_SENSOR,
@@ -488,6 +496,13 @@ class SafeWatchdog:
                 f"超过 {self._heartbeat_timeout_sec} 秒未收到成功心跳"
                 f"（当前 {heartbeat_age} 秒）"
             )
+            if not allow_writes:
+                self._set_state(
+                    STATE_DISCONNECTED,
+                    f"{detail}；主程序未处于 ACTIVE_CONTROL，观察模式跳过安全兜底写入",
+                )
+                _LOGGER.info("观察模式：心跳超时，跳过安全兜底写入")
+                return self._state
             await self._enter_episode(
                 now_utc,
                 reason_code=FALLBACK_REASON_HEARTBEAT,

@@ -555,14 +555,15 @@ async def test_coordinator_fallback_uses_snapshot_baseline_and_one_step(
         hass,
         base_config,
         entry_id="bridge_entry_fallback_wiring",
-        initial_error=BridgeConnectionError(),
     )
     runtime = entry.runtime_data
     fake = FakeBridgeClient.instances[-1]
-    assert runtime.watchdog.state == "DISCONNECTED"
+    assert runtime.watchdog.state == "CONNECTED"
+    assert runtime.coordinator.writes_allowed is True
 
-    # 模拟启动后已超过 heartbeat_timeout；首次轮询仍失败。
+    # 先取得 ACTIVE_CONTROL 模式，再模拟超过 heartbeat_timeout 的断联。
     runtime.watchdog._started_at = dt_util.utcnow() - timedelta(seconds=301)
+    runtime.watchdog._last_success_at = dt_util.utcnow() - timedelta(seconds=301)
     fake.errors.append(BridgeConnectionError())
     await runtime.coordinator.async_refresh()
     await hass.async_block_till_done()
@@ -1012,3 +1013,79 @@ async def test_setup_does_not_wait_for_initial_bridge_poll(
     finally:
         gate.set()
     assert entry.runtime_data.coordinator.data is not None
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_no_fallback_before_active_control_mode(hass, base_config: dict) -> None:
+    """Unknown/DATA_COLLECTION mode must never trigger a local write."""
+    await _set_states(hass)
+    calls: list[dict] = []
+
+    async def set_temperature(call):
+        calls.append(dict(call.data))
+
+    hass.services.async_register("climate", "set_temperature", set_temperature)
+    entry = await _setup_entry(
+        hass,
+        base_config,
+        entry_id="bridge_entry_observe_fallback",
+        initial_error=BridgeConnectionError(),
+    )
+    runtime = entry.runtime_data
+    fake = FakeBridgeClient.instances[-1]
+    assert runtime.coordinator.writes_allowed is False
+    runtime.watchdog._started_at = dt_util.utcnow() - timedelta(seconds=301)
+    fake.errors.append(BridgeConnectionError())
+    await runtime.coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert calls == []
+    assert runtime.coordinator.data.state == "DISCONNECTED"
+    assert runtime.watchdog.episode is None
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_observe_mode_suppresses_control_and_echo_commands(
+    hass, base_config: dict
+) -> None:
+    """Main program DATA_COLLECTION is mirrored as observe in HA; no writes."""
+    await _set_states(hass)
+    calls: list[dict] = []
+
+    async def set_temperature(call):
+        calls.append(dict(call.data))
+
+    hass.services.async_register("climate", "set_temperature", set_temperature)
+    entry = await _setup_entry(hass, base_config, entry_id="bridge_entry_observe")
+    runtime = entry.runtime_data
+    fake = FakeBridgeClient.instances[-1]
+    assert runtime.coordinator.writes_allowed is True
+
+    for index, command_type in enumerate(("control", "echo_probe", "echo_restore")):
+        fake.responses.append(
+            _default_response(
+                command=CommandData(
+                    id=50 + index,
+                    type=command_type,
+                    target_temp_c=31,
+                    reason_code="test",
+                    reason="observe test",
+                    issued_at=dt_util.utcnow() - timedelta(seconds=1),
+                    expires_at=dt_util.utcnow() + timedelta(seconds=60),
+                ),
+                run_mode="DATA_COLLECTION",
+                fsm_state="OBSERVE_ONLY",
+            )
+        )
+        await runtime.coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+    assert calls == []
+    assert runtime.executor.last_applied_command_id is None
+    assert runtime.coordinator.writes_allowed is False
+    assert runtime.coordinator.effective_mode == "OBSERVE"
+    assert runtime.coordinator.data.server_run_mode == "DATA_COLLECTION"
+    assert runtime.coordinator.data.last_command.outcome == "suppressed"
+    state = hass.states.get("sensor.warmthpilot_re_beng_qiao_jie_bridge_state")
+    assert state is not None
+    assert state.attributes["effective_mode"] == "OBSERVE"
+    assert state.attributes["writes_allowed"] is False

@@ -35,6 +35,7 @@ from .command import CommandExecutor
 from .const import (
     CONF_POLL_INTERVAL_SEC,
     DOMAIN,
+    RUN_MODE_ACTIVE_CONTROL,
 )
 from .errors import BridgeError, ErrorKind
 from .models import (
@@ -121,6 +122,21 @@ class BridgeCoordinator(DataUpdateCoordinator[BridgeData]):
     def cancel_unload(self) -> None:
         """Resume normal polling if the platform unload failed."""
         self._unloading = False
+
+    @property
+    def writes_allowed(self) -> bool:
+        """Whether the main program has explicitly enabled ACTIVE_CONTROL.
+
+        The Go service remains the single mode authority. Until a successful
+        response reports ACTIVE_CONTROL (including before the first response),
+        the bridge is observe-only and must not write to the climate entity.
+        """
+        return self._server_run_mode == RUN_MODE_ACTIVE_CONTROL
+
+    @property
+    def effective_mode(self) -> str:
+        """HA-side effective mode derived from the main program."""
+        return "ACTIVE" if self.writes_allowed else "OBSERVE"
 
     async def async_initial_refresh(self) -> None:
         """Run the first poll after setup without delaying HA startup.
@@ -224,6 +240,7 @@ class BridgeCoordinator(DataUpdateCoordinator[BridgeData]):
                         reported_target_c=(
                             snapshot.reported_target_c if snapshot is not None else None
                         ),
+                        allow_writes=self.writes_allowed,
                     )
                 except Exception as err:
                     _LOGGER.exception("安全看门狗评估失败：%s", type(err).__name__)
@@ -285,7 +302,11 @@ class BridgeCoordinator(DataUpdateCoordinator[BridgeData]):
         """Execute or suppress at most one server command for this response."""
         result: CommandExecutionResult
         try:
-            if self._watchdog.episode_active:
+            if not self.writes_allowed:
+                result = self._executor.suppress_for_mode(
+                    command, self._server_run_mode or "UNKNOWN"
+                )
+            elif self._watchdog.episode_active:
                 result = self._executor.suppress(command)
             else:
                 result = await self._executor.async_execute(
