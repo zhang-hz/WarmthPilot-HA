@@ -1,14 +1,6 @@
 # Changelog
 
-## 0.2.2
-
-- Add optional `availability_freshness` for integrations that only report value
-  changes (for example Mijia). When enabled, readable entities are sent with
-  `age=0`; `unavailable`/`unknown`/non-numeric values still fault. Default off.
-- Document that a device which silently stops while its entity stays available
-  cannot be detected by data age in this mode.
-
-## 0.2.2
+## 0.2.3
 
 - Link the bridge write gate to the Go main program `run_mode`.
 - Default/unknown is observe: snapshots continue but no control, echo-probe,
@@ -16,6 +8,14 @@
 - `DATA_COLLECTION` blocks every write; `ACTIVE_CONTROL` enables normal writes.
 - Disconnects use the last successful mode; observe/unknown never falls back.
 - `bridge_state` exposes `effective_mode` / `writes_allowed`.
+
+## 0.2.2
+
+- Add optional `availability_freshness` for integrations that only report value
+  changes (for example Mijia). When enabled, readable entities are sent with
+  `age=0`; `unavailable`/`unknown`/non-numeric values still fault. Default off.
+- Document that a device which silently stops while its entity stays available
+  cannot be detected by data age in this mode.
 
 ## 0.2.1
 

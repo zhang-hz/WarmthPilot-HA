@@ -20,7 +20,7 @@ from typing import Final
 
 DOMAIN: Final = "heatpump_bridge"
 NAME: Final = "WarmthPilot Heatpump Bridge"
-BRIDGE_VERSION: Final = "0.2.2"
+BRIDGE_VERSION: Final = "0.2.3"
 API_VERSION: Final = 1
 SNAPSHOT_SOURCE: Final = "home_assistant"
 STORE_VERSION: Final = 1
