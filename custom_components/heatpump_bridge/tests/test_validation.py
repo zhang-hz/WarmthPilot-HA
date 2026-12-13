@@ -6,7 +6,12 @@ import copy
 
 import pytest
 
-from custom_components.heatpump_bridge.const import CONNECTION_KEYS
+from custom_components.heatpump_bridge.const import (
+    CONF_AUX_INDOOR_TEMP_1_ENTITY,
+    CONF_AUX_INDOOR_TEMP_2_ENTITY,
+    CONF_AUX_INDOOR_TEMP_3_ENTITY,
+    CONNECTION_KEYS,
+)
 from custom_components.heatpump_bridge.validation import (
     ConfigValidationError,
     validate_bridge_token,
@@ -194,3 +199,14 @@ def test_poll_must_be_shorter_than_timeouts(
         )
     assert err.value.field == field
     assert err.value.code == "timeout_must_exceed_poll"
+
+
+def test_connection_accepts_auxiliary_indoor_temperatures(base_config: dict) -> None:
+    raw = {key: base_config[key] for key in CONNECTION_KEYS}
+    raw[CONF_AUX_INDOOR_TEMP_1_ENTITY] = "sensor.office"
+    raw[CONF_AUX_INDOOR_TEMP_2_ENTITY] = "sensor.kitchen"
+    raw[CONF_AUX_INDOOR_TEMP_3_ENTITY] = "sensor.attic"
+    normalized = validate_connection(raw)
+    assert normalized[CONF_AUX_INDOOR_TEMP_1_ENTITY] == "sensor.office"
+    assert normalized[CONF_AUX_INDOOR_TEMP_2_ENTITY] == "sensor.kitchen"
+    assert normalized[CONF_AUX_INDOOR_TEMP_3_ENTITY] == "sensor.attic"
