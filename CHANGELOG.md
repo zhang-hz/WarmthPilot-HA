@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.4
+
+- Add optional `force_observe` (default false) as a hard local override: no
+  device write is made regardless of the Go main program `run_mode`.
+- Send an additive `ha_status` block with each snapshot: schema version,
+  force-observe, effective mode, writes-allowed, mode reason, last server mode,
+  bridge state, fallback activity and last success time.
+- `bridge_state` exposes `force_observe` and `mode_reason` alongside the existing
+  `effective_mode` / `writes_allowed`.
+- The Go main program uses `ha_status` to confirm HA state and suppress pending
+  command delivery when HA is force-observing or not writable.
+
 ## 0.2.3
 
 - Link the bridge write gate to the Go main program `run_mode`.

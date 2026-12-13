@@ -20,7 +20,7 @@ from typing import Final
 
 DOMAIN: Final = "heatpump_bridge"
 NAME: Final = "WarmthPilot Heatpump Bridge"
-BRIDGE_VERSION: Final = "0.2.3"
+BRIDGE_VERSION: Final = "0.2.4"
 API_VERSION: Final = 1
 SNAPSHOT_SOURCE: Final = "home_assistant"
 STORE_VERSION: Final = 1
@@ -50,6 +50,8 @@ CONF_SENSOR_TIMEOUT_SEC: Final = "sensor_timeout_sec"
 # 视为新鲜（age=0）；不可用/非数值仍按 timeout 判故障。默认关闭以保留严格的
 # 上报时间语义。
 CONF_AVAILABILITY_FRESHNESS: Final = "availability_freshness"
+# 强制观察：无论主程序 run_mode 如何，都不允许任何设备写入。
+CONF_FORCE_OBSERVE: Final = "force_observe"
 CONF_MIN_TARGET_C: Final = "min_target_c"
 CONF_MAX_TARGET_C: Final = "max_target_c"
 CONF_SAFE_CURVE: Final = "safe_curve"
@@ -80,6 +82,7 @@ SAFETY_KEYS: Final = (
     CONF_HEARTBEAT_TIMEOUT_SEC,
     CONF_SENSOR_TIMEOUT_SEC,
     CONF_AVAILABILITY_FRESHNESS,
+    CONF_FORCE_OBSERVE,
     CONF_MIN_TARGET_C,
     CONF_MAX_TARGET_C,
     CONF_SAFE_CURVE,
@@ -152,6 +155,7 @@ SAFETY_DEFAULTS: Final = {
     CONF_HEARTBEAT_TIMEOUT_SEC: DEFAULT_HEARTBEAT_TIMEOUT_SEC,
     CONF_SENSOR_TIMEOUT_SEC: DEFAULT_SENSOR_TIMEOUT_SEC,
     CONF_AVAILABILITY_FRESHNESS: False,
+    CONF_FORCE_OBSERVE: False,
     CONF_MIN_TARGET_C: DEFAULT_MIN_TARGET_C,
     CONF_MAX_TARGET_C: DEFAULT_MAX_TARGET_C,
     CONF_SAFE_CURVE: [dict(point) for point in DEFAULT_SAFE_CURVE],

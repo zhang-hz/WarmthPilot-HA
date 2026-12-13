@@ -90,13 +90,15 @@ async def test_config_flow_success(hass, base_config: dict) -> None:
         assert result["step_id"] == "safety"
 
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], user_input=_safety_input(base_config)
+            result["flow_id"],
+            user_input={**_safety_input(base_config), "force_observe": True},
         )
         assert result["type"] is FlowResultType.CREATE_ENTRY
         assert result["title"] == "WarmthPilot 热泵桥接"
         assert result["data"]["server_url"] == "http://100.64.0.10:8090"
         assert result["data"]["safe_curve"][0] == {"outdoor_c": 15, "supply_c": 27}
         assert result["data"]["bridge_token"] == base_config["bridge_token"]
+        assert result["data"]["force_observe"] is True
         assert result["data"]["availability_freshness"] is False
         assert result["result"].unique_id == DOMAIN
 

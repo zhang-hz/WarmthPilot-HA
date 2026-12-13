@@ -37,6 +37,7 @@ from .const import (
     CONF_COMPRESSOR_TARGET_FREQUENCY_ENTITY,
     CONF_DEFAULT_OUTDOOR_C,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
+    CONF_FORCE_OBSERVE,
     CONF_HEARTBEAT_TIMEOUT_SEC,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_MAX_COMMAND_AGE_SEC,
@@ -394,6 +395,7 @@ def validate_safety(raw: Mapping[str, Any]) -> dict[str, Any]:
         CONF_AVAILABILITY_FRESHNESS: _as_bool(
             values[CONF_AVAILABILITY_FRESHNESS], CONF_AVAILABILITY_FRESHNESS
         ),
+        CONF_FORCE_OBSERVE: _as_bool(values[CONF_FORCE_OBSERVE], CONF_FORCE_OBSERVE),
         CONF_MIN_TARGET_C: _as_int(
             values[CONF_MIN_TARGET_C],
             CONF_MIN_TARGET_C,

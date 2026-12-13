@@ -33,6 +33,7 @@ from homeassistant.util import dt as dt_util
 from .bridge_client import BridgeClient, snapshot_timeout_for_poll
 from .command import CommandExecutor
 from .const import (
+    CONF_FORCE_OBSERVE,
     CONF_POLL_INTERVAL_SEC,
     DOMAIN,
     RUN_MODE_ACTIVE_CONTROL,
@@ -124,19 +125,55 @@ class BridgeCoordinator(DataUpdateCoordinator[BridgeData]):
         self._unloading = False
 
     @property
-    def writes_allowed(self) -> bool:
-        """Whether the main program has explicitly enabled ACTIVE_CONTROL.
+    def force_observe(self) -> bool:
+        """Whether the local hard override forbids every device write."""
+        return bool(self.config.get(CONF_FORCE_OBSERVE, False))
 
-        The Go service remains the single mode authority. Until a successful
-        response reports ACTIVE_CONTROL (including before the first response),
-        the bridge is observe-only and must not write to the climate entity.
-        """
+    @property
+    def writes_allowed(self) -> bool:
+        """Whether writes are allowed by both the local override and server mode."""
+        if self.force_observe:
+            return False
         return self._server_run_mode == RUN_MODE_ACTIVE_CONTROL
 
     @property
     def effective_mode(self) -> str:
-        """HA-side effective mode derived from the main program."""
+        """HA-side effective mode derived from the override and main program."""
         return "ACTIVE" if self.writes_allowed else "OBSERVE"
+
+    @property
+    def mode_reason(self) -> str:
+        """Stable reason for the effective mode."""
+        if self.force_observe:
+            return "force_observe"
+        if self._server_run_mode is None:
+            return "unknown"
+        if self._server_run_mode == RUN_MODE_ACTIVE_CONTROL:
+            return "active_control"
+        if self._server_run_mode == "DATA_COLLECTION":
+            return "data_collection"
+        return "unknown"
+
+    def ha_status(self) -> dict[str, Any]:
+        """Return the additive ``ha_status`` snapshot block.
+
+        This is read-only metadata for the main program; it contains no token,
+        URL, entity ID or HA credential.
+        """
+        last_success = self._watchdog.last_success_at
+        return {
+            "schema_version": 1,
+            "force_observe": self.force_observe,
+            "effective_mode": self.effective_mode,
+            "writes_allowed": self.writes_allowed,
+            "mode_reason": self.mode_reason,
+            "server_run_mode": self._server_run_mode,
+            "bridge_state": self._watchdog.state,
+            "fallback_active": self._watchdog.episode_active,
+            "last_success_at": (
+                last_success.isoformat() if last_success is not None else None
+            ),
+        }
 
     async def async_initial_refresh(self) -> None:
         """Run the first poll after setup without delaying HA startup.
@@ -172,7 +209,9 @@ class BridgeCoordinator(DataUpdateCoordinator[BridgeData]):
                 snapshot = self._snapshot_builder.build(
                     now, self._watchdog.last_applied_command_id
                 )
-                response = await self._client.async_post_snapshot(snapshot.payload)
+                payload = dict(snapshot.payload)
+                payload["ha_status"] = self.ha_status()
+                response = await self._client.async_post_snapshot(payload)
                 heartbeat_success = True
                 self._last_poll_ok = True
                 self._last_error_kind = None

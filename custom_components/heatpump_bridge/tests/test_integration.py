@@ -15,7 +15,11 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.heatpump_bridge.const import DOMAIN, SAFETY_KEYS
+from custom_components.heatpump_bridge.const import (
+    CONF_FORCE_OBSERVE,
+    DOMAIN,
+    SAFETY_KEYS,
+)
 from custom_components.heatpump_bridge.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -1089,3 +1093,52 @@ async def test_observe_mode_suppresses_control_and_echo_commands(
     assert state is not None
     assert state.attributes["effective_mode"] == "OBSERVE"
     assert state.attributes["writes_allowed"] is False
+    status = fake.posted[-1]["ha_status"]
+    assert status["force_observe"] is False
+    assert status["effective_mode"] == "OBSERVE"
+    assert status["writes_allowed"] is False
+    assert status["mode_reason"] == "data_collection"
+    assert status["server_run_mode"] == "DATA_COLLECTION"
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_force_observe_overrides_main_program_and_fallback(
+    hass, base_config: dict
+) -> None:
+    """force_observe is a hard local override, even for active server mode."""
+    await _set_states(hass)
+    calls: list[dict] = []
+
+    async def set_temperature(call):
+        calls.append(dict(call.data))
+
+    hass.services.async_register("climate", "set_temperature", set_temperature)
+    entry = await _setup_entry(
+        hass,
+        {**base_config, CONF_FORCE_OBSERVE: True},
+        entry_id="bridge_entry_force_observe",
+    )
+    runtime = entry.runtime_data
+    fake = FakeBridgeClient.instances[-1]
+    assert runtime.coordinator.force_observe is True
+    assert runtime.coordinator.writes_allowed is False
+    assert runtime.coordinator.effective_mode == "OBSERVE"
+    assert runtime.coordinator.mode_reason == "force_observe"
+    assert fake.posted[-1]["ha_status"]["force_observe"] is True
+
+    fake.responses.append(
+        _default_response(command=_command(60, 31), run_mode="ACTIVE_CONTROL")
+    )
+    await runtime.coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert calls == []
+    assert runtime.executor.last_applied_command_id is None
+
+    # Even a last-active main program cannot enable the local fallback.
+    runtime.watchdog._started_at = dt_util.utcnow() - timedelta(seconds=301)
+    runtime.watchdog._last_success_at = dt_util.utcnow() - timedelta(seconds=301)
+    fake.errors.append(BridgeConnectionError())
+    await runtime.coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert calls == []
+    assert runtime.watchdog.episode is None

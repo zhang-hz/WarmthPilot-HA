@@ -61,6 +61,8 @@ class BridgeStateSensor(HeatpumpBridgeEntity, SensorEntity):
             "server_run_mode": data.server_run_mode,
             "effective_mode": self.coordinator.effective_mode,
             "writes_allowed": self.coordinator.writes_allowed,
+            "force_observe": self.coordinator.force_observe,
+            "mode_reason": self.coordinator.mode_reason,
             "server_fsm": data.server_fsm,
             "server_fsm_reason": data.server_fsm_reason,
             "safe_fallback_active": bool(episode and episode.active),

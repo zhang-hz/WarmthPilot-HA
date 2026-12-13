@@ -87,7 +87,14 @@ The plugin has no separate mode switch. It follows the Go main program's
   to be `ACTIVE_CONTROL`.
 - On disconnect the last successful mode is used: last observe/unknown never
   writes; last active may use the existing one-shot local fallback.
-- `bridge_state` exposes `effective_mode` / `writes_allowed`.
+- Optional **force observe** (`force_observe`, default `false`) is a local hard
+  override: no device write is made regardless of the main program mode.
+- `bridge_state` exposes `effective_mode` / `writes_allowed` / `force_observe`
+  / `mode_reason`.
+
+Each snapshot carries `ha_status` (schema 1) with force-observe, effective mode,
+reason, last server mode, bridge state, fallback activity and last success time.
+The main program uses it to confirm HA state and suppress command delivery.
 
 ## Safety boundary
 

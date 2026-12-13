@@ -11,6 +11,7 @@ from custom_components.heatpump_bridge.const import (
     CONF_AUX_INDOOR_TEMP_2_ENTITY,
     CONF_AUX_INDOOR_TEMP_3_ENTITY,
     CONF_AVAILABILITY_FRESHNESS,
+    CONF_FORCE_OBSERVE,
     CONNECTION_KEYS,
 )
 from custom_components.heatpump_bridge.validation import (
@@ -225,3 +226,11 @@ def test_connection_accepts_auxiliary_indoor_temperatures(base_config: dict) -> 
     assert normalized[CONF_AUX_INDOOR_TEMP_1_ENTITY] == "sensor.office"
     assert normalized[CONF_AUX_INDOOR_TEMP_2_ENTITY] == "sensor.kitchen"
     assert normalized[CONF_AUX_INDOOR_TEMP_3_ENTITY] == "sensor.attic"
+
+
+def test_force_observe_defaults_false_and_accepts_only_bool() -> None:
+    assert validate_safety({})[CONF_FORCE_OBSERVE] is False
+    assert validate_safety({CONF_FORCE_OBSERVE: True})[CONF_FORCE_OBSERVE] is True
+    with pytest.raises(ConfigValidationError) as exc:
+        validate_safety({CONF_FORCE_OBSERVE: "yes"})
+    assert exc.value.field == CONF_FORCE_OBSERVE

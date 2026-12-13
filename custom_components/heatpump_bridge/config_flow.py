@@ -57,6 +57,7 @@ from .const import (
     CONF_COMPRESSOR_TARGET_FREQUENCY_ENTITY,
     CONF_DEFAULT_OUTDOOR_C,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
+    CONF_FORCE_OBSERVE,
     CONF_HEARTBEAT_TIMEOUT_SEC,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_MAX_COMMAND_AGE_SEC,
@@ -261,6 +262,10 @@ def _safety_schema(
         vol.Optional(
             CONF_AVAILABILITY_FRESHNESS,
             default=value(CONF_AVAILABILITY_FRESHNESS, False),
+        ): BooleanSelector(),
+        vol.Optional(
+            CONF_FORCE_OBSERVE,
+            default=value(CONF_FORCE_OBSERVE, False),
         ): BooleanSelector(),
         vol.Optional(
             CONF_MIN_TARGET_C,
