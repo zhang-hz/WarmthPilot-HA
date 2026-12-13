@@ -33,6 +33,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
     NumberSelector,
@@ -67,6 +68,7 @@ from .const import (
     CONF_SAFE_CURVE,
     CONF_SECONDARY_INDOOR_TEMP_ENTITY,
     CONF_SENSOR_TIMEOUT_SEC,
+    CONF_AVAILABILITY_FRESHNESS,
     CONF_SERVER_URL,
     CONF_SUPPLY_TEMP_ENTITY,
     CONF_WEATHER_CACHE_MAX_AGE_SEC,
@@ -256,6 +258,10 @@ def _safety_schema(
             CONF_SENSOR_TIMEOUT_SEC,
             default=value(CONF_SENSOR_TIMEOUT_SEC, DEFAULT_SENSOR_TIMEOUT_SEC),
         ): _number(MIN_SENSOR_TIMEOUT_SEC, MAX_SENSOR_TIMEOUT_SEC, unit="s"),
+        vol.Optional(
+            CONF_AVAILABILITY_FRESHNESS,
+            default=value(CONF_AVAILABILITY_FRESHNESS, False),
+        ): BooleanSelector(),
         vol.Optional(
             CONF_MIN_TARGET_C,
             default=value(CONF_MIN_TARGET_C, DEFAULT_MIN_TARGET_C),

@@ -29,6 +29,7 @@
           "poll_interval_sec": "Poll interval (seconds)",
           "heartbeat_timeout_sec": "Heartbeat timeout (seconds)",
           "sensor_timeout_sec": "Sensor timeout (seconds)",
+          "availability_freshness": "Treat available entities as fresh (Mijia change-only reports)",
           "min_target_c": "Local minimum target temperature (°C)",
           "max_target_c": "Local maximum target temperature (°C)",
           "safe_curve_1_outdoor_c": "Safety curve point 1 outdoor temperature (°C)",
@@ -40,6 +41,9 @@
           "default_outdoor_c": "Default outdoor temperature (°C)",
           "weather_cache_max_age_sec": "Server outdoor cache maximum age (seconds)",
           "max_command_age_sec": "Maximum command age (seconds)"
+        },
+        "data_description": {
+          "availability_freshness": "When enabled, any readable entity is treated as fresh (age=0) instead of using last_reported. Use it for integrations that only report value changes, such as Mijia; a device that silently stops while the entity stays available will not be detected by data age."
         }
       },
       "reauth": {
@@ -89,6 +93,7 @@
       "invalid_entity": "The entity ID or domain is invalid.",
       "entity_not_found": "This entity does not exist yet; create it in Home Assistant first.",
       "invalid_number": "Enter a finite number.",
+      "invalid_boolean": "Enter true or false.",
       "out_of_range": "The value is outside the allowed range.",
       "invalid_url": "The server URL must be scheme://host[:port] with no path, query, or user information.",
       "http_public_not_allowed": "Plain HTTP is only allowed for loopback, Tailscale CGNAT (100.64.0.0/10), or .ts.net hosts; public addresses require HTTPS.",
@@ -122,6 +127,7 @@
           "poll_interval_sec": "Poll interval (seconds)",
           "heartbeat_timeout_sec": "Heartbeat timeout (seconds)",
           "sensor_timeout_sec": "Sensor timeout (seconds)",
+          "availability_freshness": "Treat available entities as fresh (Mijia change-only reports)",
           "min_target_c": "Local minimum target temperature (°C)",
           "max_target_c": "Local maximum target temperature (°C)",
           "safe_curve_1_outdoor_c": "Safety curve point 1 outdoor temperature (°C)",
@@ -141,6 +147,7 @@
       "unknown_field": "Unknown configuration field; update the integration or check the configuration.",
       "invalid_entity": "The entity ID or domain is invalid.",
       "invalid_number": "Enter a finite number.",
+      "invalid_boolean": "Enter true or false.",
       "out_of_range": "The value is outside the allowed range.",
       "invalid_curve": "The safety curve must contain exactly three points, each with an outdoor and a supply temperature.",
       "duplicate_curve_outdoor": "Safety curve outdoor temperatures must be unique.",

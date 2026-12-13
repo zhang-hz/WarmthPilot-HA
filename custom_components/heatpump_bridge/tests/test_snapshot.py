@@ -11,6 +11,7 @@ from custom_components.heatpump_bridge.const import (
     CONF_AUX_INDOOR_TEMP_1_ENTITY,
     CONF_AUX_INDOOR_TEMP_2_ENTITY,
     CONF_AUX_INDOOR_TEMP_3_ENTITY,
+    CONF_AVAILABILITY_FRESHNESS,
     CORE_SENSOR_FIELDS,
     SNAPSHOT_AGE_FIELDS,
     SNAPSHOT_SENSOR_FIELDS,
@@ -81,6 +82,65 @@ def test_snapshot_exact_shape_and_values(base_config: dict) -> None:
     assert built.fallback_outdoor_c == 4.5
     assert set(built.core_health) == set(CORE_SENSOR_FIELDS)
     assert all(health.available for health in built.core_health.values())
+
+
+def test_availability_freshness_reports_zero_age_for_readable_values(
+    base_config: dict,
+) -> None:
+    """米家等仅变化上报：开启后可用实体不再因 last_reported 旧而 stale。"""
+    now = utc(2026, 1, 2, 12, 0, 0)
+    old = now - timedelta(seconds=3600)
+    config = {**base_config, CONF_AVAILABILITY_FRESHNESS: True}
+    states = FakeStates()
+    states.set("sensor.supply", "35.2", last_updated=old, last_reported=old)
+    states.set("sensor.return", "31.4", last_updated=old, last_reported=old)
+    states.set("sensor.floor_return", "28.1", last_updated=old, last_reported=old)
+    states.set("sensor.indoor", "22.1", last_updated=old, last_reported=old)
+    states.set("sensor.indoor_bedroom", "21.5", last_updated=old, last_reported=old)
+    states.set("sensor.comp_actual_freq", "42.0", last_updated=old, last_reported=old)
+    states.set("sensor.comp_target_freq", "45.0", last_updated=old, last_reported=old)
+    states.set("sensor.outdoor_fallback", "4.5", last_updated=old, last_reported=old)
+    states.set(
+        "climate.living_heatpump",
+        "heat",
+        last_updated=old,
+        last_reported=old,
+        temperature=32.0,
+    )
+
+    built = SnapshotBuilder(config, states.get).build(now, None)
+
+    assert set(built.payload["ages"]) == set(SNAPSHOT_AGE_FIELDS)
+    assert all(age == 0 for age in built.payload["ages"].values())
+    assert all(
+        health.available and health.age_sec == 0
+        for health in built.core_health.values()
+    )
+    assert built.payload["sensors"]["t_in_primary"] == 22.1
+
+
+def test_availability_freshness_still_faults_unavailable_values(
+    base_config: dict,
+) -> None:
+    """可读才新鲜；unknown/unavailable 仍按 timeout 计故障。"""
+    now = utc(2026, 1, 2, 12, 0, 0)
+    config = {**base_config, CONF_AVAILABILITY_FRESHNESS: True}
+    states = FakeStates()
+    _set_standard_states(states, now)
+    states.set(
+        "sensor.indoor",
+        "unavailable",
+        last_updated=now - timedelta(seconds=3600),
+        last_reported=now - timedelta(seconds=3600),
+    )
+
+    built = SnapshotBuilder(config, states.get).build(now, None)
+
+    assert built.payload["sensors"]["t_in_primary"] is None
+    assert (
+        built.payload["ages"]["t_in_primary"] >= base_config["sensor_timeout_sec"] + 1
+    )
+    assert built.core_health["t_in_primary"].available is False
 
 
 @pytest.mark.parametrize(

@@ -29,6 +29,7 @@
           "poll_interval_sec": "轮询周期（秒）",
           "heartbeat_timeout_sec": "心跳超时（秒）",
           "sensor_timeout_sec": "传感器超时（秒）",
+          "availability_freshness": "可用即视为新鲜（米家等仅变化上报）",
           "min_target_c": "本地最小目标水温（°C）",
           "max_target_c": "本地最大目标水温（°C）",
           "safe_curve_1_outdoor_c": "安全曲线点 1 室外温度（°C）",
@@ -40,6 +41,9 @@
           "default_outdoor_c": "默认室外温度（°C）",
           "weather_cache_max_age_sec": "服务端室外缓存有效期（秒）",
           "max_command_age_sec": "命令最大年龄（秒）"
+        },
+        "data_description": {
+          "availability_freshness": "启用后，实体可读即视为新鲜（age=0），不再按 last_reported 判 stale。适合米家等仅在变化时上报的传感器；若设备静默离线但实体仍 available，将不会通过数据年龄发现。"
         }
       },
       "reauth": {
@@ -89,6 +93,7 @@
       "invalid_entity": "实体 ID 或实体域不合法。",
       "entity_not_found": "该实体当前不存在，请先在 Home Assistant 中创建。",
       "invalid_number": "请输入有限数值。",
+      "invalid_boolean": "请选择是或否。",
       "out_of_range": "数值超出允许范围。",
       "invalid_url": "服务端 URL 格式不合法；只允许 scheme://host[:port]，不能包含路径、查询或用户信息。",
       "http_public_not_allowed": "HTTP 只允许回环、Tailscale CGNAT（100.64.0.0/10）或 .ts.net 域名；公网地址必须使用 HTTPS。",
@@ -122,6 +127,7 @@
           "poll_interval_sec": "轮询周期（秒）",
           "heartbeat_timeout_sec": "心跳超时（秒）",
           "sensor_timeout_sec": "传感器超时（秒）",
+          "availability_freshness": "可用即视为新鲜（米家等仅变化上报）",
           "min_target_c": "本地最小目标水温（°C）",
           "max_target_c": "本地最大目标水温（°C）",
           "safe_curve_1_outdoor_c": "安全曲线点 1 室外温度（°C）",
@@ -141,6 +147,7 @@
       "unknown_field": "包含未知配置字段，请升级集成或检查配置。",
       "invalid_entity": "实体 ID 或实体域不合法。",
       "invalid_number": "请输入有限数值。",
+      "invalid_boolean": "请选择是或否。",
       "out_of_range": "数值超出允许范围。",
       "invalid_curve": "安全曲线必须正好包含 3 个点，且每点都有室外温度与供水温度。",
       "duplicate_curve_outdoor": "安全曲线的室外温度不能重复。",

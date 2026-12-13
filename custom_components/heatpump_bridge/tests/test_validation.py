@@ -10,6 +10,7 @@ from custom_components.heatpump_bridge.const import (
     CONF_AUX_INDOOR_TEMP_1_ENTITY,
     CONF_AUX_INDOOR_TEMP_2_ENTITY,
     CONF_AUX_INDOOR_TEMP_3_ENTITY,
+    CONF_AVAILABILITY_FRESHNESS,
     CONNECTION_KEYS,
 )
 from custom_components.heatpump_bridge.validation import (
@@ -104,6 +105,17 @@ def test_safety_defaults_and_ranges() -> None:
     assert safety["max_target_c"] == 38
     assert safety["safe_curve"][0] == {"outdoor_c": 15, "supply_c": 27}
     assert safety["notify_service"] is None
+    assert safety[CONF_AVAILABILITY_FRESHNESS] is False
+
+
+def test_availability_freshness_accepts_only_bool() -> None:
+    assert validate_safety({CONF_AVAILABILITY_FRESHNESS: True})[
+        CONF_AVAILABILITY_FRESHNESS
+    ] is True
+    for bad in (1, 0, "true", None):
+        with pytest.raises(ConfigValidationError) as err:
+            validate_safety({CONF_AVAILABILITY_FRESHNESS: bad})
+        assert err.value.code == "invalid_boolean"
 
 
 @pytest.mark.parametrize(

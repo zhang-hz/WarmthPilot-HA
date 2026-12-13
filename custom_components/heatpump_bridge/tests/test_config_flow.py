@@ -97,6 +97,7 @@ async def test_config_flow_success(hass, base_config: dict) -> None:
         assert result["data"]["server_url"] == "http://100.64.0.10:8090"
         assert result["data"]["safe_curve"][0] == {"outdoor_c": 15, "supply_c": 27}
         assert result["data"]["bridge_token"] == base_config["bridge_token"]
+        assert result["data"]["availability_freshness"] is False
         assert result["result"].unique_id == DOMAIN
 
 
@@ -246,6 +247,7 @@ async def test_options_flow_saves_safety_subset(hass, base_config: dict) -> None
             "poll_interval_sec": 30,
             "min_target_c": 26,
             "max_target_c": 39,
+            "availability_freshness": True,
         }
     )
     result = await hass.config_entries.options.async_configure(
@@ -254,6 +256,7 @@ async def test_options_flow_saves_safety_subset(hass, base_config: dict) -> None
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["poll_interval_sec"] == 30
     assert result["data"]["min_target_c"] == 26
+    assert result["data"]["availability_freshness"] is True
     assert result["data"]["notify_service"] == "notify.test_phone"
     # 选项只包含安全字段，不包含 Token/实体/URL。
     assert "bridge_token" not in result["data"]

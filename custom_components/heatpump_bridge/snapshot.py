@@ -13,8 +13,10 @@
 关键不变量：
 - unknown/unavailable/非数值/NaN/Inf → JSON null，且 ages 至少
   ``sensor_timeout_sec + 1``，不伪造 0。
-- ``observed_at`` 是 UTC RFC3339；ages 是非负整数秒或 null，按 HA
-  ``last_reported``（每次上报）而不是 ``last_updated``（仅状态变化）计算。
+- ``observed_at`` 是 UTC RFC3339；ages 是非负整数秒或 null。默认按 HA
+  ``last_reported``（每次上报）而不是 ``last_updated``（仅状态变化）计算；
+  开启 ``availability_freshness`` 后，可读实体直接上报 age=0，供米家等
+  仅在变化时上报的传感器使用。
 - 快照字段集合严格固定，包含 ``t_in_map``，不包含控制和天气派生字段。
 """
 
@@ -38,6 +40,7 @@ from .const import (
     CONF_RETURN_TEMP_ENTITY,
     CONF_SECONDARY_INDOOR_TEMP_ENTITY,
     CONF_SENSOR_TIMEOUT_SEC,
+    CONF_AVAILABILITY_FRESHNESS,
     CONF_SUPPLY_TEMP_ENTITY,
     CORE_SENSOR_FIELDS,
     MAX_T_IN_MAP_KEYS,
@@ -206,6 +209,9 @@ class SnapshotBuilder:
         self._config = config
         self._state_getter = state_getter
         self._sensor_timeout_sec = int(config[CONF_SENSOR_TIMEOUT_SEC])
+        self._availability_freshness = bool(
+            config.get(CONF_AVAILABILITY_FRESHNESS, False)
+        )
         self._ha_temperature_unit = ha_temperature_unit
 
     def _invalid_age(self, state: Any, now: datetime) -> int:
@@ -214,6 +220,18 @@ class SnapshotBuilder:
         if raw is None:
             return floor
         return max(floor, raw)
+
+    def _freshness_age(self, state: Any, now: datetime) -> int | None:
+        """Return the age sent to the server for an already-readable value.
+
+        米家等集成只在数值变化时写 state，``last_reported`` 会长时间不前进。
+        开启 ``availability_freshness`` 后，可读值直接视为新鲜（age=0），故障
+        判断改由实体 ``unavailable``/``unknown``/非数值承担；默认仍按
+        ``last_reported`` 计算。不可用值走 ``_invalid_age``，不经过这里。
+        """
+        if self._availability_freshness:
+            return 0
+        return age_seconds(now, _state_last_reported(state))
 
     def _value_state(self, entity_id: str | None) -> tuple[float | None, Any]:
         state = self._state_getter(entity_id) if entity_id else None
@@ -227,7 +245,7 @@ class SnapshotBuilder:
         value = _temperature_to_celsius(value, _state_temperature_unit(state))
         if value is None:
             return None, self._invalid_age(state, now)
-        return value, age_seconds(now, _state_last_reported(state))
+        return value, self._freshness_age(state, now)
 
     def _numeric_value(
         self, entity_id: str, now: datetime
@@ -236,7 +254,7 @@ class SnapshotBuilder:
         value, state = self._value_state(entity_id)
         if value is None:
             return None, self._invalid_age(state, now)
-        return value, age_seconds(now, _state_last_reported(state))
+        return value, self._freshness_age(state, now)
 
     def _climate_fields(
         self, now: datetime
@@ -270,7 +288,7 @@ class SnapshotBuilder:
             if target is not None:
                 break
         target = _temperature_to_celsius(target, self._ha_temperature_unit)
-        entity_age = age_seconds(now, _state_last_reported(state))
+        entity_age = self._freshness_age(state, now)
         if target is None:
             target_age = self._invalid_age(state, now)
         else:
@@ -349,9 +367,14 @@ class SnapshotBuilder:
             value = _temperature_to_celsius(
                 _finite_number(_state_value(state)), _state_temperature_unit(state)
             )
+            available = value is not None
             core_health[field] = CoreSensorHealth(
-                available=value is not None,
-                age_sec=age_seconds(now_utc, _state_last_reported(state)),
+                available=available,
+                age_sec=(
+                    self._freshness_age(state, now_utc)
+                    if available
+                    else age_seconds(now_utc, _state_last_reported(state))
+                ),
                 changed_at=_state_last_updated(state),
             )
 

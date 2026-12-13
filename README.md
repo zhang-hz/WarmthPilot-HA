@@ -56,6 +56,10 @@ The config flow has two steps:
      frequency (`compressor_target_frequency_entity`) entities, both required.
 2. **Safety and polling**
    - Poll interval, heartbeat/sensor timeouts.
+   - Optional `availability_freshness`: treat readable values as fresh
+     (`age=0`) for integrations that only report value changes, such as
+     Mijia. Default off; a device that silently stops while its entity stays
+     available is not detected by data age.
    - Local hard limits (default 25–38 °C).
    - Three-point safe curve (default 15 °C→27 °C, 5 °C→31 °C, −5 °C→35 °C).
    - Optional `notify.*` service.

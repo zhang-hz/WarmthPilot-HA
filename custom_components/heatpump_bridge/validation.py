@@ -48,6 +48,7 @@ from .const import (
     CONF_SAFE_CURVE,
     CONF_SECONDARY_INDOOR_TEMP_ENTITY,
     CONF_SENSOR_TIMEOUT_SEC,
+    CONF_AVAILABILITY_FRESHNESS,
     CONF_SERVER_URL,
     CONF_SUPPLY_TEMP_ENTITY,
     CONF_WEATHER_CACHE_MAX_AGE_SEC,
@@ -163,6 +164,13 @@ def _as_finite_number(value: Any, field: str) -> float:
     if not math.isfinite(number):
         raise ConfigValidationError(field, "invalid_number")
     return number
+
+
+def _as_bool(value: Any, field: str) -> bool:
+    """Validate a boolean option without accepting 0/1 or truthy strings."""
+    if not isinstance(value, bool):
+        raise ConfigValidationError(field, "invalid_boolean")
+    return value
 
 
 def _is_loopback_ip(value: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
@@ -382,6 +390,9 @@ def validate_safety(raw: Mapping[str, Any]) -> dict[str, Any]:
             CONF_SENSOR_TIMEOUT_SEC,
             MIN_SENSOR_TIMEOUT_SEC,
             MAX_SENSOR_TIMEOUT_SEC,
+        ),
+        CONF_AVAILABILITY_FRESHNESS: _as_bool(
+            values[CONF_AVAILABILITY_FRESHNESS], CONF_AVAILABILITY_FRESHNESS
         ),
         CONF_MIN_TARGET_C: _as_int(
             values[CONF_MIN_TARGET_C],

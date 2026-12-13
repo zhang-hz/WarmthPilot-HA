@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2
+
+- Add optional `availability_freshness` for integrations that only report value
+  changes (for example Mijia). When enabled, readable entities are sent with
+  `age=0`; `unavailable`/`unknown`/non-numeric values still fault. Default off.
+- Document that a device which silently stops while its entity stays available
+  cannot be detected by data age in this mode.
+
 ## 0.2.1
 
 - Add three optional auxiliary indoor temperature sensors
