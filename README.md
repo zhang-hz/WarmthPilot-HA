@@ -96,6 +96,9 @@ Each snapshot carries `ha_status` (schema 1) with force-observe, effective mode,
 reason, last server mode, bridge state, fallback activity and last success time.
 The main program uses it to confirm HA state and suppress command delivery.
 
+**Upgrade order:** upgrade the Go main program before this HA integration. The
+0.2.4 integration sends `ha_status`; older Go binaries reject the unknown field.
+
 ## Safety boundary
 
 - The only device write is `climate.set_temperature`.
