@@ -46,6 +46,9 @@ from homeassistant.helpers.translation import async_get_translations
 
 from .bridge_client import async_ping_bridge
 from .const import (
+    CONF_AUX_INDOOR_TEMP_1_ENTITY,
+    CONF_AUX_INDOOR_TEMP_2_ENTITY,
+    CONF_AUX_INDOOR_TEMP_3_ENTITY,
     CONF_BRIDGE_TOKEN,
     CONF_CLIMATE_ENTITY,
     CONF_COMPRESSOR_FREQUENCY_ENTITY,
@@ -185,6 +188,15 @@ def _connection_schema(suggested: Mapping[str, Any] | None = None) -> vol.Schema
             field(CONF_SECONDARY_INDOOR_TEMP_ENTITY, optional=True): (
                 OptionalEntitySelector(EntitySelectorConfig(domain="sensor"))
             ),
+            field(CONF_AUX_INDOOR_TEMP_1_ENTITY, optional=True): (
+                OptionalEntitySelector(EntitySelectorConfig(domain="sensor"))
+            ),
+            field(CONF_AUX_INDOOR_TEMP_2_ENTITY, optional=True): (
+                OptionalEntitySelector(EntitySelectorConfig(domain="sensor"))
+            ),
+            field(CONF_AUX_INDOOR_TEMP_3_ENTITY, optional=True): (
+                OptionalEntitySelector(EntitySelectorConfig(domain="sensor"))
+            ),
             field(CONF_COMPRESSOR_FREQUENCY_ENTITY): EntitySelector(
                 EntitySelectorConfig(domain=["sensor", "input_number", "number"])
             ),
@@ -320,6 +332,9 @@ def _clean_optional_entities(data: Mapping[str, Any]) -> dict[str, Any]:
     cleaned = dict(data)
     for key in (
         CONF_SECONDARY_INDOOR_TEMP_ENTITY,
+        CONF_AUX_INDOOR_TEMP_1_ENTITY,
+        CONF_AUX_INDOOR_TEMP_2_ENTITY,
+        CONF_AUX_INDOOR_TEMP_3_ENTITY,
         CONF_OUTDOOR_FALLBACK_ENTITY,
     ):
         if cleaned.get(key) in (None, ""):

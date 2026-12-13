@@ -13,6 +13,9 @@
           "floor_return_temp_entity": "分水器回水温度实体",
           "indoor_temp_entity": "主控室温实体",
           "secondary_indoor_temp_entity": "可选第二室温实体",
+          "aux_indoor_temp_1_entity": "可选辅助室温实体 1",
+          "aux_indoor_temp_2_entity": "可选辅助室温实体 2",
+          "aux_indoor_temp_3_entity": "可选辅助室温实体 3",
           "outdoor_fallback_entity": "可选 HA 备用室外温度实体",
           "compressor_frequency_entity": "压缩机运行频率实体",
           "compressor_target_frequency_entity": "压缩机目标频率实体"
@@ -51,6 +54,9 @@
           "floor_return_temp_entity": "分水器回水温度实体",
           "indoor_temp_entity": "主控室温实体",
           "secondary_indoor_temp_entity": "可选第二室温实体",
+          "aux_indoor_temp_1_entity": "可选辅助室温实体 1",
+          "aux_indoor_temp_2_entity": "可选辅助室温实体 2",
+          "aux_indoor_temp_3_entity": "可选辅助室温实体 3",
           "outdoor_fallback_entity": "可选 HA 备用室外温度实体",
           "compressor_frequency_entity": "压缩机运行频率实体",
           "compressor_target_frequency_entity": "压缩机目标频率实体"
@@ -68,6 +74,9 @@
           "floor_return_temp_entity": "分水器回水温度实体",
           "indoor_temp_entity": "主控室温实体",
           "secondary_indoor_temp_entity": "可选第二室温实体",
+          "aux_indoor_temp_1_entity": "可选辅助室温实体 1",
+          "aux_indoor_temp_2_entity": "可选辅助室温实体 2",
+          "aux_indoor_temp_3_entity": "可选辅助室温实体 3",
           "outdoor_fallback_entity": "可选 HA 备用室外温度实体",
           "compressor_frequency_entity": "压缩机运行频率实体",
           "compressor_target_frequency_entity": "压缩机目标频率实体"

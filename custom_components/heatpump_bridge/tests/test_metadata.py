@@ -16,7 +16,7 @@ _CJK = re.compile(r"[\u4e00-\u9fff]")
 def test_manifest_metadata() -> None:
     manifest = json.loads((COMPONENT_DIR / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["domain"] == "heatpump_bridge"
-    assert manifest["version"] == "0.2.0"
+    assert manifest["version"] == "0.2.1"
     assert manifest["config_flow"] is True
     assert manifest["single_config_entry"] is True
     assert manifest["requirements"] == []

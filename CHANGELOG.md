@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- Add three optional auxiliary indoor temperature sensors
+  (`aux_indoor_temp_1_entity` … `_3`) recorded in `t_in_map`.
+- Make the initial bridge poll asynchronous so HA entry setup never waits for
+  the first network request; diagnostics populate after it completes.
+
 ## 0.2.0
 
 - Use the Midea actual compressor frequency and target frequency entities.

@@ -163,12 +163,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     entry.runtime_data = runtime  # type: ignore[assignment]
 
-    # 允许离线启动；协调器自身把失败映射成 DISCONNECTED/CONFIG_ERROR。
-    try:
-        await coordinator.async_refresh()
-    except Exception:
-        _LOGGER.exception("桥接初始刷新失败，保持诊断实体并继续轮询")
-
     try:
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except Exception:
@@ -178,6 +172,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         raise
 
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    # Never hold up HA startup on the first bridge POST. The coordinator owns
+    # retries/backoff via its update interval; diagnostics become available
+    # after the background poll completes.
+    hass.async_create_task(
+        coordinator.async_initial_refresh(),
+        f"{DOMAIN} initial refresh {entry.entry_id}",
+    )
     return True
 
 

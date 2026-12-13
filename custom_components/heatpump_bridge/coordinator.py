@@ -122,6 +122,16 @@ class BridgeCoordinator(DataUpdateCoordinator[BridgeData]):
         """Resume normal polling if the platform unload failed."""
         self._unloading = False
 
+    async def async_initial_refresh(self) -> None:
+        """Run the first poll after setup without delaying HA startup.
+
+        The network poll is intentionally detached from ``async_setup_entry``;
+        diagnostics stay unavailable until the first result arrives.
+        """
+        if self._unloading or self._shutdown_requested:
+            return
+        await self.async_refresh()
+
     @property
     def watchdog(self) -> SafeWatchdog:
         """Expose the watchdog for setup/unload/diagnostics."""

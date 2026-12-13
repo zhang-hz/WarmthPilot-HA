@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from datetime import timedelta
@@ -968,3 +969,46 @@ async def test_auth_failure_starts_reauth_flow(hass, base_config: dict) -> None:
     await hass.async_block_till_done()
     assert started == [True]
     assert runtime.coordinator.data.state == "CONFIG_ERROR"
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_setup_does_not_wait_for_initial_bridge_poll(
+    hass, base_config: dict
+) -> None:
+    """HA entry setup must return before the first bridge POST completes."""
+    await _set_states(hass)
+    gate = asyncio.Event()
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="WarmthPilot 热泵桥接",
+        data=base_config,
+        options={},
+        entry_id="bridge_entry_nonblocking",
+    )
+    entry.add_to_hass(hass)
+    original = FakeBridgeClient.async_post_snapshot
+
+    async def blocked_post(self, payload: dict) -> BridgeResponse:
+        await gate.wait()
+        return await original(self, payload)
+
+    try:
+        with (
+            patch("custom_components.heatpump_bridge.BridgeClient", FakeBridgeClient),
+            patch(
+                "custom_components.heatpump_bridge.async_create_clientsession",
+                AsyncMock(return_value=FakeSession()),
+            ),
+            patch.object(FakeBridgeClient, "async_post_snapshot", blocked_post),
+        ):
+            assert await asyncio.wait_for(
+                hass.config_entries.async_setup(entry.entry_id), timeout=2
+            )
+            runtime = entry.runtime_data
+            assert runtime is not None
+            assert runtime.coordinator.data is None
+            gate.set()
+            await hass.async_block_till_done()
+    finally:
+        gate.set()
+    assert entry.runtime_data.coordinator.data is not None

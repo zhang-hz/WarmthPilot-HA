@@ -20,7 +20,7 @@ from typing import Final
 
 DOMAIN: Final = "heatpump_bridge"
 NAME: Final = "WarmthPilot Heatpump Bridge"
-BRIDGE_VERSION: Final = "0.2.0"
+BRIDGE_VERSION: Final = "0.2.1"
 API_VERSION: Final = 1
 SNAPSHOT_SOURCE: Final = "home_assistant"
 STORE_VERSION: Final = 1
@@ -36,6 +36,9 @@ CONF_RETURN_TEMP_ENTITY: Final = "return_temp_entity"
 CONF_FLOOR_RETURN_TEMP_ENTITY: Final = "floor_return_temp_entity"
 CONF_INDOOR_TEMP_ENTITY: Final = "indoor_temp_entity"
 CONF_SECONDARY_INDOOR_TEMP_ENTITY: Final = "secondary_indoor_temp_entity"
+CONF_AUX_INDOOR_TEMP_1_ENTITY: Final = "aux_indoor_temp_1_entity"
+CONF_AUX_INDOOR_TEMP_2_ENTITY: Final = "aux_indoor_temp_2_entity"
+CONF_AUX_INDOOR_TEMP_3_ENTITY: Final = "aux_indoor_temp_3_entity"
 CONF_COMPRESSOR_FREQUENCY_ENTITY: Final = "compressor_frequency_entity"
 CONF_COMPRESSOR_TARGET_FREQUENCY_ENTITY: Final = "compressor_target_frequency_entity"
 CONF_OUTDOOR_FALLBACK_ENTITY: Final = "outdoor_fallback_entity"
@@ -59,6 +62,9 @@ CONNECTION_KEYS: Final = (
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_SECONDARY_INDOOR_TEMP_ENTITY,
+    CONF_AUX_INDOOR_TEMP_1_ENTITY,
+    CONF_AUX_INDOOR_TEMP_2_ENTITY,
+    CONF_AUX_INDOOR_TEMP_3_ENTITY,
     CONF_COMPRESSOR_FREQUENCY_ENTITY,
     CONF_COMPRESSOR_TARGET_FREQUENCY_ENTITY,
     CONF_OUTDOOR_FALLBACK_ENTITY,
@@ -206,6 +212,12 @@ CORE_SENSOR_FIELDS: Final = (
 
 # 可选第二室温在 t_in_map 中的稳定键。设计只提供一个可选室内实体。
 SECONDARY_INDOOR_MAP_KEY: Final = "secondary_indoor"
+# 可选辅助室温在 t_in_map 中的稳定键。字段顺序即 UI/键顺序。
+AUX_INDOOR_TEMP_FIELDS: Final = (
+    (CONF_AUX_INDOOR_TEMP_1_ENTITY, "aux_indoor_1"),
+    (CONF_AUX_INDOOR_TEMP_2_ENTITY, "aux_indoor_2"),
+    (CONF_AUX_INDOOR_TEMP_3_ENTITY, "aux_indoor_3"),
+)
 MAX_T_IN_MAP_KEYS: Final = 20
 
 # 已知服务端命令类型。三种类型都只通过 climate.set_temperature 执行。

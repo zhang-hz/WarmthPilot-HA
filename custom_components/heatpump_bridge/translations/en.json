@@ -13,6 +13,9 @@
           "floor_return_temp_entity": "Floor manifold return temperature entity",
           "indoor_temp_entity": "Primary indoor temperature entity",
           "secondary_indoor_temp_entity": "Optional secondary indoor temperature entity",
+          "aux_indoor_temp_1_entity": "Optional auxiliary indoor temperature 1",
+          "aux_indoor_temp_2_entity": "Optional auxiliary indoor temperature 2",
+          "aux_indoor_temp_3_entity": "Optional auxiliary indoor temperature 3",
           "outdoor_fallback_entity": "Optional HA outdoor fallback entity",
           "compressor_frequency_entity": "Compressor running frequency entity",
           "compressor_target_frequency_entity": "Compressor target frequency entity"
@@ -51,6 +54,9 @@
           "floor_return_temp_entity": "Floor manifold return temperature entity",
           "indoor_temp_entity": "Primary indoor temperature entity",
           "secondary_indoor_temp_entity": "Optional secondary indoor temperature entity",
+          "aux_indoor_temp_1_entity": "Optional auxiliary indoor temperature 1",
+          "aux_indoor_temp_2_entity": "Optional auxiliary indoor temperature 2",
+          "aux_indoor_temp_3_entity": "Optional auxiliary indoor temperature 3",
           "outdoor_fallback_entity": "Optional HA outdoor fallback entity",
           "compressor_frequency_entity": "Compressor running frequency entity",
           "compressor_target_frequency_entity": "Compressor target frequency entity"
@@ -68,6 +74,9 @@
           "floor_return_temp_entity": "Floor manifold return temperature entity",
           "indoor_temp_entity": "Primary indoor temperature entity",
           "secondary_indoor_temp_entity": "Optional secondary indoor temperature entity",
+          "aux_indoor_temp_1_entity": "Optional auxiliary indoor temperature 1",
+          "aux_indoor_temp_2_entity": "Optional auxiliary indoor temperature 2",
+          "aux_indoor_temp_3_entity": "Optional auxiliary indoor temperature 3",
           "outdoor_fallback_entity": "Optional HA outdoor fallback entity",
           "compressor_frequency_entity": "Compressor running frequency entity",
           "compressor_target_frequency_entity": "Compressor target frequency entity"

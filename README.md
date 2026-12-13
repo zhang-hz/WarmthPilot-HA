@@ -50,7 +50,8 @@ The config flow has two steps:
    - Server URL, Bridge Token.
    - Midea `climate` entity.
    - Supply / return / floor-return / primary indoor temperature entities.
-   - Optional secondary indoor temperature and outdoor fallback entities.
+   - Optional secondary indoor temperature, three auxiliary indoor
+     temperature entities, and an outdoor fallback entity.
    - Compressor running frequency (`compressor_frequency_entity`) and target
      frequency (`compressor_target_frequency_entity`) entities, both required.
 2. **Safety and polling**

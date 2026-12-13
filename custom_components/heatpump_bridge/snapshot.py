@@ -3,7 +3,7 @@
 职责：
 - 读取配置实体，生成与 API 契约一致的 sensors/ages/observed_at 请求体。
 - 为本地看门狗提供核心传感器原始健康度（未做 floor 的年龄）。
-- 读取可选室外备用实体与第二室温。
+- 读取可选室外备用实体、第二室温和多个辅助室温。
 
 边界：
 - 不发送 HTTP、不执行命令、不判断安全兜底。
@@ -27,6 +27,7 @@ from datetime import datetime
 from typing import Any
 
 from .const import (
+    AUX_INDOOR_TEMP_FIELDS,
     BRIDGE_VERSION,
     CONF_CLIMATE_ENTITY,
     CONF_COMPRESSOR_FREQUENCY_ENTITY,
@@ -171,9 +172,8 @@ def _state_last_reported(state: Any) -> datetime | None:
 def build_t_in_map(rooms: Mapping[str, Any]) -> dict[str, float]:
     """Build the ``t_in_map`` object, dropping invalid values and capping keys.
 
-    The current config exposes one optional secondary indoor entity; this helper
-    keeps the contract's multi-room map shape (max 20 keys) testable and ready for
-    a future multi-room config without changing the wire format.
+    The config exposes one secondary and three auxiliary indoor entities; this
+    helper keeps the contract's multi-room map shape and 20-key cap.
     """
     result: dict[str, float] = {}
     for key, value in rooms.items():
@@ -279,16 +279,21 @@ class SnapshotBuilder:
         readable = target is not None
         return target, mode, target_age, mode_age, readable
 
-    def _secondary_map(self) -> dict[str, float]:
-        entity_id = self._config.get(CONF_SECONDARY_INDOOR_TEMP_ENTITY)
-        if not entity_id:
-            return {}
-        value, state = self._value_state(entity_id)
-        value = _temperature_to_celsius(value, _state_temperature_unit(state))
-        if value is None:
-            return {}
-        # 当前配置只有一个可选第二室温；通过统一 builder 保持契约 map 形状与上限。
-        return build_t_in_map({SECONDARY_INDOOR_MAP_KEY: value})
+    def _indoor_map(self) -> dict[str, float]:
+        rooms: dict[str, float] = {}
+        optional_entities = (
+            (CONF_SECONDARY_INDOOR_TEMP_ENTITY, SECONDARY_INDOOR_MAP_KEY),
+            *AUX_INDOOR_TEMP_FIELDS,
+        )
+        for field, key in optional_entities:
+            entity_id = self._config.get(field)
+            if not entity_id:
+                continue
+            value, state = self._value_state(entity_id)
+            value = _temperature_to_celsius(value, _state_temperature_unit(state))
+            if value is not None:
+                rooms[key] = value
+        return build_t_in_map(rooms)
 
     def build(
         self, now: datetime, last_applied_command_id: int | None
@@ -331,7 +336,7 @@ class SnapshotBuilder:
         ages[SENSOR_FIELD_HP_TARGET_TEMP_REPORTED] = target_age
         ages[SENSOR_FIELD_HP_MODE_REPORTED] = mode_age
 
-        sensors[SENSOR_FIELD_T_IN_MAP] = self._secondary_map()
+        sensors[SENSOR_FIELD_T_IN_MAP] = self._indoor_map()
 
         # 保证字段集合与顺序严格符合契约，即使实现细节调整。
         ordered_sensors = {field: sensors[field] for field in SNAPSHOT_SENSOR_FIELDS}

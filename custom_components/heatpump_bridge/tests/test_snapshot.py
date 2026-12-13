@@ -8,6 +8,9 @@ import pytest
 from conftest import FakeStates, utc
 
 from custom_components.heatpump_bridge.const import (
+    CONF_AUX_INDOOR_TEMP_1_ENTITY,
+    CONF_AUX_INDOOR_TEMP_2_ENTITY,
+    CONF_AUX_INDOOR_TEMP_3_ENTITY,
     CORE_SENSOR_FIELDS,
     SNAPSHOT_AGE_FIELDS,
     SNAPSHOT_SENSOR_FIELDS,
@@ -327,3 +330,25 @@ def test_unknown_temperature_unit_is_rejected(base_config: dict) -> None:
     assert built.payload["sensors"]["t_sup_hp"] is None
     assert built.payload["ages"]["t_sup_hp"] >= base_config["sensor_timeout_sec"] + 1
     assert built.core_health["t_sup_hp"].available is False
+
+
+def test_snapshot_auxiliary_indoor_entities(base_config: dict) -> None:
+    now = utc(2026, 1, 2, 12, 0, 0)
+    states = FakeStates()
+    _set_standard_states(states, now)
+    states.set("sensor.office", "20.5", last_updated=now)
+    states.set("sensor.kitchen", "21.0", last_updated=now)
+    states.set("sensor.attic", "19.0", last_updated=now)
+    config = {
+        **base_config,
+        CONF_AUX_INDOOR_TEMP_1_ENTITY: "sensor.office",
+        CONF_AUX_INDOOR_TEMP_2_ENTITY: "sensor.kitchen",
+        CONF_AUX_INDOOR_TEMP_3_ENTITY: "sensor.attic",
+    }
+    built = SnapshotBuilder(config, states.get).build(now, None)
+    assert built.payload["sensors"]["t_in_map"] == {
+        "secondary_indoor": 21.5,
+        "aux_indoor_1": 20.5,
+        "aux_indoor_2": 21.0,
+        "aux_indoor_3": 19.0,
+    }
