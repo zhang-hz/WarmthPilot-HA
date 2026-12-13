@@ -20,7 +20,12 @@ def _set_standard_states(states: FakeStates, now) -> None:
     states.set("sensor.return", "31.4", last_updated=now - timedelta(seconds=3))
     states.set("sensor.floor_return", "28.1", last_updated=now - timedelta(seconds=3))
     states.set("sensor.indoor", "22.1", last_updated=now - timedelta(seconds=20))
-    states.set("sensor.comp_demand", "42.0", last_updated=now - timedelta(seconds=3))
+    states.set(
+        "sensor.comp_actual_freq", "42.0", last_updated=now - timedelta(seconds=3)
+    )
+    states.set(
+        "sensor.comp_target_freq", "45.0", last_updated=now - timedelta(seconds=3)
+    )
     states.set("sensor.indoor_bedroom", "21.5", last_updated=now - timedelta(seconds=1))
     states.set(
         "climate.living_heatpump",
@@ -58,7 +63,8 @@ def test_snapshot_exact_shape_and_values(base_config: dict) -> None:
     assert payload["sensors"]["t_ret_hp"] == 31.4
     assert payload["sensors"]["t_ret_fh"] == 28.1
     assert payload["sensors"]["t_in_primary"] == 22.1
-    assert payload["sensors"]["comp_demand"] == 42.0
+    assert payload["sensors"]["comp_freq_hz"] == 42.0
+    assert payload["sensors"]["comp_target_freq_hz"] == 45.0
     assert payload["sensors"]["hp_target_temp_reported"] == 32.0
     assert payload["sensors"]["hp_mode_reported"] == "heat"
     assert payload["sensors"]["t_in_map"] == {"secondary_indoor": 21.5}
@@ -117,13 +123,15 @@ def test_missing_entities_and_optional_map(base_config: dict) -> None:
     states = FakeStates()
     _set_standard_states(states, now)
     states.remove("sensor.floor_return")
-    states.remove("sensor.comp_demand")
+    states.remove("sensor.comp_actual_freq")
+    states.remove("sensor.comp_target_freq")
     states.remove("sensor.indoor_bedroom")
     built = SnapshotBuilder(base_config, states.get).build(now, None)
     payload = built.payload
 
     assert payload["sensors"]["t_ret_fh"] is None
-    assert payload["sensors"]["comp_demand"] is None
+    assert payload["sensors"]["comp_freq_hz"] is None
+    assert payload["sensors"]["comp_target_freq_hz"] is None
     assert payload["sensors"]["t_in_map"] == {}
     # 非核心输入缺失不改变核心健康度。
     assert all(built.core_health[field].available for field in CORE_SENSOR_FIELDS)
@@ -238,8 +246,14 @@ def test_freshness_uses_last_reported_not_last_updated(base_config: dict) -> Non
         temperature=32.0,
     )
     states.set(
-        "sensor.comp_demand",
+        "sensor.comp_actual_freq",
         "42.0",
+        last_updated=old,
+        last_reported=now - timedelta(seconds=2),
+    )
+    states.set(
+        "sensor.comp_target_freq",
+        "45.0",
         last_updated=old,
         last_reported=now - timedelta(seconds=2),
     )
@@ -249,7 +263,8 @@ def test_freshness_uses_last_reported_not_last_updated(base_config: dict) -> Non
     assert built.payload["ages"]["t_sup_hp"] == 4
     assert built.payload["ages"]["hp_target_temp_reported"] == 6
     assert built.payload["ages"]["hp_mode_reported"] == 6
-    assert built.payload["ages"]["comp_demand"] == 2
+    assert built.payload["ages"]["comp_freq_hz"] == 2
+    assert built.payload["ages"]["comp_target_freq_hz"] == 2
     assert built.core_health["t_sup_hp"].age_sec == 4
     # changed_at 仍是状态变化时间，用于连续 unavailable 的计时。
     assert built.core_health["t_sup_hp"].changed_at == old

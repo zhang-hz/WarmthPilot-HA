@@ -48,7 +48,8 @@ from .bridge_client import async_ping_bridge
 from .const import (
     CONF_BRIDGE_TOKEN,
     CONF_CLIMATE_ENTITY,
-    CONF_COMPRESSOR_DEMAND_ENTITY,
+    CONF_COMPRESSOR_FREQUENCY_ENTITY,
+    CONF_COMPRESSOR_TARGET_FREQUENCY_ENTITY,
     CONF_DEFAULT_OUTDOOR_C,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_HEARTBEAT_TIMEOUT_SEC,
@@ -184,7 +185,10 @@ def _connection_schema(suggested: Mapping[str, Any] | None = None) -> vol.Schema
             field(CONF_SECONDARY_INDOOR_TEMP_ENTITY, optional=True): (
                 OptionalEntitySelector(EntitySelectorConfig(domain="sensor"))
             ),
-            field(CONF_COMPRESSOR_DEMAND_ENTITY): EntitySelector(
+            field(CONF_COMPRESSOR_FREQUENCY_ENTITY): EntitySelector(
+                EntitySelectorConfig(domain=["sensor", "input_number", "number"])
+            ),
+            field(CONF_COMPRESSOR_TARGET_FREQUENCY_ENTITY): EntitySelector(
                 EntitySelectorConfig(domain=["sensor", "input_number", "number"])
             ),
             field(CONF_OUTDOOR_FALLBACK_ENTITY, optional=True): (

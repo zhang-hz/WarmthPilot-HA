@@ -18,7 +18,8 @@ service and PWA are maintained separately from this repository.
   `http://100.x.y.z:8090` over Tailscale (or HTTPS).
 - A Midea `climate` entity that supports `TARGET_TEMPERATURE`.
 - Temperature entities for heat-pump supply/return, floor-manifold return and
-  primary indoor temperature; a numeric compressor-demand entity.
+  primary indoor temperature; numeric compressor running-frequency and
+target-frequency entities.
 - The Bridge Token configured in the Go service (at least 32 printable ASCII
   characters).
 
@@ -50,7 +51,8 @@ The config flow has two steps:
    - Midea `climate` entity.
    - Supply / return / floor-return / primary indoor temperature entities.
    - Optional secondary indoor temperature and outdoor fallback entities.
-   - Compressor demand entity.
+   - Compressor running frequency (`compressor_frequency_entity`) and target
+     frequency (`compressor_target_frequency_entity`) entities, both required.
 2. **Safety and polling**
    - Poll interval, heartbeat/sensor timeouts.
    - Local hard limits (default 25–38 °C).
@@ -79,6 +81,9 @@ token or entity assignments without changing the entry ID or entity IDs.
 - A local safe-fallback episode writes at most one safe target, within the
   local limits and 1 °C of the last reported target. If no such integer exists,
   the integration keeps the alarm and does not write.
+- The server derives compressor run state from the actual frequency (`> 0`);
+  the target frequency is recorded and displayed, not used by the control
+  algorithm.
 - No HA Long-Lived Access Token is stored or sent to the Go service.
 
 ## Entities

@@ -114,7 +114,8 @@ async def _set_states(hass) -> None:
     hass.states.async_set("sensor.floor_return", "28.1", timestamp=now.timestamp())
     hass.states.async_set("sensor.indoor", "22.1", timestamp=now.timestamp())
     hass.states.async_set("sensor.indoor_bedroom", "21.5", timestamp=now.timestamp())
-    hass.states.async_set("sensor.comp_demand", "42", timestamp=now.timestamp())
+    hass.states.async_set("sensor.comp_actual_freq", "42", timestamp=now.timestamp())
+    hass.states.async_set("sensor.comp_target_freq", "45", timestamp=now.timestamp())
     hass.states.async_set("sensor.outdoor_fallback", "4.5", timestamp=now.timestamp())
 
 
@@ -392,7 +393,7 @@ async def test_missing_floor_return_and_compressor_do_not_trigger_fallback(
 ) -> None:
     await _set_states(hass)
     hass.states.async_remove("sensor.floor_return")
-    hass.states.async_remove("sensor.comp_demand")
+    hass.states.async_remove("sensor.comp_actual_freq")
     calls: list[dict] = []
 
     async def set_temperature(call):
@@ -407,7 +408,8 @@ async def test_missing_floor_return_and_compressor_do_not_trigger_fallback(
     assert runtime.watchdog.episode is None
     assert calls == []
     assert fake.posted[-1]["sensors"]["t_ret_fh"] is None
-    assert fake.posted[-1]["sensors"]["comp_demand"] is None
+    assert fake.posted[-1]["sensors"]["comp_freq_hz"] is None
+    assert fake.posted[-1]["sensors"]["comp_target_freq_hz"] == 45.0
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
@@ -754,7 +756,8 @@ async def test_repeated_unchanged_readings_stay_fresh_via_last_reported(
         "sensor.floor_return",
         "sensor.indoor",
         "sensor.indoor_bedroom",
-        "sensor.comp_demand",
+        "sensor.comp_actual_freq",
+        "sensor.comp_target_freq",
         "sensor.outdoor_fallback",
     ):
         hass.states.async_set(entity_id, "20", timestamp=now.timestamp())

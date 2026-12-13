@@ -13,8 +13,9 @@
           "floor_return_temp_entity": "Floor manifold return temperature entity",
           "indoor_temp_entity": "Primary indoor temperature entity",
           "secondary_indoor_temp_entity": "Optional secondary indoor temperature entity",
-          "compressor_demand_entity": "Compressor demand entity",
-          "outdoor_fallback_entity": "Optional HA outdoor fallback entity"
+          "outdoor_fallback_entity": "Optional HA outdoor fallback entity",
+          "compressor_frequency_entity": "Compressor running frequency entity",
+          "compressor_target_frequency_entity": "Compressor target frequency entity"
         }
       },
       "safety": {
@@ -50,8 +51,9 @@
           "floor_return_temp_entity": "Floor manifold return temperature entity",
           "indoor_temp_entity": "Primary indoor temperature entity",
           "secondary_indoor_temp_entity": "Optional secondary indoor temperature entity",
-          "compressor_demand_entity": "Compressor demand entity",
-          "outdoor_fallback_entity": "Optional HA outdoor fallback entity"
+          "outdoor_fallback_entity": "Optional HA outdoor fallback entity",
+          "compressor_frequency_entity": "Compressor running frequency entity",
+          "compressor_target_frequency_entity": "Compressor target frequency entity"
         }
       },
       "reconfigure": {
@@ -66,8 +68,9 @@
           "floor_return_temp_entity": "Floor manifold return temperature entity",
           "indoor_temp_entity": "Primary indoor temperature entity",
           "secondary_indoor_temp_entity": "Optional secondary indoor temperature entity",
-          "compressor_demand_entity": "Compressor demand entity",
-          "outdoor_fallback_entity": "Optional HA outdoor fallback entity"
+          "outdoor_fallback_entity": "Optional HA outdoor fallback entity",
+          "compressor_frequency_entity": "Compressor running frequency entity",
+          "compressor_target_frequency_entity": "Compressor target frequency entity"
         }
       }
     },

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Use the Midea actual compressor frequency and target frequency entities.
+- Snapshot sends `comp_freq_hz` / `comp_target_freq_hz`; compressor run state is
+  derived by the Go server from actual frequency > 0.
+- Remove the legacy capacity-demand configuration key.
+- Record/display actual and target frequency in the PWA and telemetry.
+
 ## 0.1.1
 
 - Add MIT license required by HACS.

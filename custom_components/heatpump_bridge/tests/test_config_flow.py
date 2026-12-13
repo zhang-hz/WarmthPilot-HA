@@ -58,7 +58,8 @@ async def _set_states(hass) -> None:
     hass.states.async_set("sensor.floor_return", "28.1", timestamp=now.timestamp())
     hass.states.async_set("sensor.indoor", "22.1", timestamp=now.timestamp())
     hass.states.async_set("sensor.indoor_bedroom", "21.5", timestamp=now.timestamp())
-    hass.states.async_set("sensor.comp_demand", "42", timestamp=now.timestamp())
+    hass.states.async_set("sensor.comp_actual_freq", "42", timestamp=now.timestamp())
+    hass.states.async_set("sensor.comp_target_freq", "45", timestamp=now.timestamp())
     hass.states.async_set("sensor.outdoor_fallback", "4.5", timestamp=now.timestamp())
 
 

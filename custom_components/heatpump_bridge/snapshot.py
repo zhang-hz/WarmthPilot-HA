@@ -29,7 +29,8 @@ from typing import Any
 from .const import (
     BRIDGE_VERSION,
     CONF_CLIMATE_ENTITY,
-    CONF_COMPRESSOR_DEMAND_ENTITY,
+    CONF_COMPRESSOR_FREQUENCY_ENTITY,
+    CONF_COMPRESSOR_TARGET_FREQUENCY_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_OUTDOOR_FALLBACK_ENTITY,
@@ -40,7 +41,8 @@ from .const import (
     CORE_SENSOR_FIELDS,
     MAX_T_IN_MAP_KEYS,
     SECONDARY_INDOOR_MAP_KEY,
-    SENSOR_FIELD_COMP_DEMAND,
+    SENSOR_FIELD_COMP_FREQ_HZ,
+    SENSOR_FIELD_COMP_TARGET_FREQ_HZ,
     SENSOR_FIELD_HP_MODE_REPORTED,
     SENSOR_FIELD_HP_TARGET_TEMP_REPORTED,
     SENSOR_FIELD_T_IN_MAP,
@@ -227,6 +229,15 @@ class SnapshotBuilder:
             return None, self._invalid_age(state, now)
         return value, age_seconds(now, _state_last_reported(state))
 
+    def _numeric_value(
+        self, entity_id: str, now: datetime
+    ) -> tuple[float | None, int | None]:
+        """Return a unit-less numeric sensor value and its last-reported age."""
+        value, state = self._value_state(entity_id)
+        if value is None:
+            return None, self._invalid_age(state, now)
+        return value, age_seconds(now, _state_last_reported(state))
+
     def _climate_fields(
         self, now: datetime
     ) -> tuple[float | None, str | None, int | None, int | None, bool]:
@@ -303,15 +314,16 @@ class SnapshotBuilder:
             sensors[field] = value
             ages[field] = age
 
-        demand, demand_state = self._value_state(
-            self._config[CONF_COMPRESSOR_DEMAND_ENTITY]
-        )
-        sensors[SENSOR_FIELD_COMP_DEMAND] = demand
-        ages[SENSOR_FIELD_COMP_DEMAND] = (
-            self._invalid_age(demand_state, now_utc)
-            if demand is None
-            else age_seconds(now_utc, _state_last_reported(demand_state))
-        )
+        for field, entity_id in (
+            (SENSOR_FIELD_COMP_FREQ_HZ, self._config[CONF_COMPRESSOR_FREQUENCY_ENTITY]),
+            (
+                SENSOR_FIELD_COMP_TARGET_FREQ_HZ,
+                self._config[CONF_COMPRESSOR_TARGET_FREQUENCY_ENTITY],
+            ),
+        ):
+            value, age = self._numeric_value(entity_id, now_utc)
+            sensors[field] = value
+            ages[field] = age
 
         target, mode, target_age, mode_age, readable = self._climate_fields(now_utc)
         sensors[SENSOR_FIELD_HP_TARGET_TEMP_REPORTED] = target

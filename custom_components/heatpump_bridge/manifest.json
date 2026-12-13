@@ -1,7 +1,7 @@
 {
   "domain": "heatpump_bridge",
   "name": "WarmthPilot 热泵桥接",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "documentation": "https://github.com/zhang-hz/WarmthPilot-HA/blob/main/README.md",
   "issue_tracker": "https://github.com/zhang-hz/WarmthPilot-HA/issues",
   "codeowners": [
