@@ -452,3 +452,22 @@ async def test_reauth_rejects_invalid_token_and_keeps_entry(
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "invalid_auth"}
     assert entry.data["bridge_token"] == base_config["bridge_token"]
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_config_flow_missing_target_frequency_rejected(
+    hass, base_config: dict
+) -> None:
+    """Both compressor frequency entities are required and validated live."""
+    await _set_states(hass)
+    hass.states.async_remove("sensor.comp_target_freq")
+    flow = await hass.config_entries.flow.async_init(
+        "heatpump_bridge", context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], user_input=_connection_input(base_config)
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {
+        "compressor_target_frequency_entity": "entity_not_found"
+    }
