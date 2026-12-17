@@ -56,6 +56,7 @@ from .const import (
     CONF_COMPRESSOR_FREQUENCY_ENTITY,
     CONF_COMPRESSOR_TARGET_FREQUENCY_ENTITY,
     CONF_DEFAULT_OUTDOOR_C,
+    CONF_FLOOR_SUPPLY_TEMP_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_FORCE_OBSERVE,
     CONF_HEARTBEAT_TIMEOUT_SEC,
@@ -180,6 +181,9 @@ def _connection_schema(suggested: Mapping[str, Any] | None = None) -> vol.Schema
                 EntitySelectorConfig(domain="sensor")
             ),
             field(CONF_RETURN_TEMP_ENTITY): EntitySelector(
+                EntitySelectorConfig(domain="sensor")
+            ),
+            field(CONF_FLOOR_SUPPLY_TEMP_ENTITY): EntitySelector(
                 EntitySelectorConfig(domain="sensor")
             ),
             field(CONF_FLOOR_RETURN_TEMP_ENTITY): EntitySelector(

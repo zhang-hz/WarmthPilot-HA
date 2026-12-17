@@ -149,6 +149,7 @@ def base_config() -> dict[str, Any]:
             "climate_entity": "climate.living_heatpump",
             "supply_temp_entity": "sensor.supply",
             "return_temp_entity": "sensor.return",
+            "floor_supply_temp_entity": "sensor.floor_supply",
             "floor_return_temp_entity": "sensor.floor_return",
             "indoor_temp_entity": "sensor.indoor",
             "secondary_indoor_temp_entity": "sensor.indoor_bedroom",

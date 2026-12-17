@@ -20,7 +20,7 @@ from typing import Final
 
 DOMAIN: Final = "heatpump_bridge"
 NAME: Final = "WarmthPilot Heatpump Bridge"
-BRIDGE_VERSION: Final = "0.2.4"
+BRIDGE_VERSION: Final = "0.2.5"
 API_VERSION: Final = 1
 SNAPSHOT_SOURCE: Final = "home_assistant"
 STORE_VERSION: Final = 1
@@ -33,6 +33,7 @@ CONF_BRIDGE_TOKEN: Final = "bridge_token"
 CONF_CLIMATE_ENTITY: Final = "climate_entity"
 CONF_SUPPLY_TEMP_ENTITY: Final = "supply_temp_entity"
 CONF_RETURN_TEMP_ENTITY: Final = "return_temp_entity"
+CONF_FLOOR_SUPPLY_TEMP_ENTITY: Final = "floor_supply_temp_entity"
 CONF_FLOOR_RETURN_TEMP_ENTITY: Final = "floor_return_temp_entity"
 CONF_INDOOR_TEMP_ENTITY: Final = "indoor_temp_entity"
 CONF_SECONDARY_INDOOR_TEMP_ENTITY: Final = "secondary_indoor_temp_entity"
@@ -65,6 +66,7 @@ CONNECTION_KEYS: Final = (
     CONF_CLIMATE_ENTITY,
     CONF_SUPPLY_TEMP_ENTITY,
     CONF_RETURN_TEMP_ENTITY,
+    CONF_FLOOR_SUPPLY_TEMP_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_SECONDARY_INDOOR_TEMP_ENTITY,
@@ -97,6 +99,7 @@ REQUIRED_CONNECTION_KEYS: Final = (
     CONF_CLIMATE_ENTITY,
     CONF_SUPPLY_TEMP_ENTITY,
     CONF_RETURN_TEMP_ENTITY,
+    CONF_FLOOR_SUPPLY_TEMP_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
     CONF_COMPRESSOR_FREQUENCY_ENTITY,
@@ -180,6 +183,7 @@ BRIDGE_STATES: Final = (
 
 # 快照字段。顺序即 JSON 字段顺序，便于契约测试和日志阅读。
 SENSOR_FIELD_T_SUP_HP: Final = "t_sup_hp"
+SENSOR_FIELD_T_SUP_FH: Final = "t_sup_fh"
 SENSOR_FIELD_T_RET_HP: Final = "t_ret_hp"
 SENSOR_FIELD_T_RET_FH: Final = "t_ret_fh"
 SENSOR_FIELD_T_IN_PRIMARY: Final = "t_in_primary"
@@ -191,6 +195,7 @@ SENSOR_FIELD_HP_MODE_REPORTED: Final = "hp_mode_reported"
 
 SNAPSHOT_SENSOR_FIELDS: Final = (
     SENSOR_FIELD_T_SUP_HP,
+    SENSOR_FIELD_T_SUP_FH,
     SENSOR_FIELD_T_RET_HP,
     SENSOR_FIELD_T_RET_FH,
     SENSOR_FIELD_T_IN_PRIMARY,
@@ -204,6 +209,7 @@ SNAPSHOT_SENSOR_FIELDS: Final = (
 # ages 只覆盖契约列出的可测字段；t_in_map 与 t_out 不在 ages 中。
 SNAPSHOT_AGE_FIELDS: Final = (
     SENSOR_FIELD_T_SUP_HP,
+    SENSOR_FIELD_T_SUP_FH,
     SENSOR_FIELD_T_RET_HP,
     SENSOR_FIELD_T_RET_FH,
     SENSOR_FIELD_T_IN_PRIMARY,

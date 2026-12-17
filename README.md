@@ -17,9 +17,9 @@ service and PWA are maintained separately from this repository.
 - A reachable WarmthPilot Go bridge endpoint, normally
   `http://100.x.y.z:8090` over Tailscale (or HTTPS).
 - A Midea `climate` entity that supports `TARGET_TEMPERATURE`.
-- Temperature entities for heat-pump supply/return, floor-manifold return and
-  primary indoor temperature; numeric compressor running-frequency and
-target-frequency entities.
+- Temperature entities for heat-pump supply/return, floor-manifold supply and
+  return, and primary indoor temperature; numeric compressor running-frequency
+  and target-frequency entities.
 - The Bridge Token configured in the Go service (at least 32 printable ASCII
   characters).
 
@@ -49,7 +49,9 @@ The config flow has two steps:
 1. **Connection**
    - Server URL, Bridge Token.
    - Midea `climate` entity.
-   - Supply / return / floor-return / primary indoor temperature entities.
+   - Supply / return / floor-supply / floor-return / primary indoor temperature
+     entities. `floor_supply_temp_entity` (分水器进水) is required in 0.2.5 and
+     snapshots report its value/age as `t_sup_fh`.
    - Optional secondary indoor temperature, three auxiliary indoor
      temperature entities, and an outdoor fallback entity.
    - Compressor running frequency (`compressor_frequency_entity`) and target
@@ -97,7 +99,9 @@ reason, last server mode, bridge state, fallback activity and last success time.
 The main program uses it to confirm HA state and suppress command delivery.
 
 **Upgrade order:** upgrade the Go main program before this HA integration. The
-0.2.4 integration sends `ha_status`; older Go binaries reject the unknown field.
+0.2.4 integration sends `ha_status` and 0.2.5 adds `t_sup_fh`; older Go binaries
+reject the unknown fields. After upgrading to 0.2.5, use **Reconfigure** to add
+the required `floor_supply_temp_entity` before the integration can reload.
 
 ## Safety boundary
 

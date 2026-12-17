@@ -55,6 +55,7 @@ async def _set_states(hass) -> None:
     )
     hass.states.async_set("sensor.supply", "35.2", timestamp=now.timestamp())
     hass.states.async_set("sensor.return", "31.4", timestamp=now.timestamp())
+    hass.states.async_set("sensor.floor_supply", "33.2", timestamp=now.timestamp())
     hass.states.async_set("sensor.floor_return", "28.1", timestamp=now.timestamp())
     hass.states.async_set("sensor.indoor", "22.1", timestamp=now.timestamp())
     hass.states.async_set("sensor.indoor_bedroom", "21.5", timestamp=now.timestamp())
@@ -225,6 +226,21 @@ async def test_config_flow_missing_entity_rejected(hass, base_config: dict) -> N
         flow["flow_id"], user_input=_connection_input(base_config)
     )
     assert result["errors"] == {"floor_return_temp_entity": "entity_not_found"}
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_config_flow_missing_floor_supply_entity_rejected(
+    hass, base_config: dict
+) -> None:
+    await _set_states(hass)
+    hass.states.async_remove("sensor.floor_supply")
+    flow = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], user_input=_connection_input(base_config)
+    )
+    assert result["errors"] == {"floor_supply_temp_entity": "entity_not_found"}
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")

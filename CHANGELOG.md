@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.5
+
+- Add required `floor_supply_temp_entity` (manifold inlet / 分水器进水) and
+  report it as `t_sup_fh` with an age in every snapshot.
+- Keep the new sensor non-core: missing/stale values never trigger local safe
+  fallback; the Go service falls back to the heat-pump supply proxy.
+- Update config flow, reconfigure, translations and tests for the new required
+  entity. Existing entries must add it via Reconfigure after upgrading.
+- Upgrade the Go main program before this integration: older Go binaries reject
+  the new snapshot field.
+
 ## 0.2.4
 
 - Add optional `force_observe` (default false) as a hard local override: no

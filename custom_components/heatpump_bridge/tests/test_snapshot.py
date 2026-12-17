@@ -22,6 +22,7 @@ from custom_components.heatpump_bridge.snapshot import SnapshotBuilder, build_t_
 def _set_standard_states(states: FakeStates, now) -> None:
     states.set("sensor.supply", "35.2", last_updated=now - timedelta(seconds=3))
     states.set("sensor.return", "31.4", last_updated=now - timedelta(seconds=3))
+    states.set("sensor.floor_supply", "33.2", last_updated=now - timedelta(seconds=3))
     states.set("sensor.floor_return", "28.1", last_updated=now - timedelta(seconds=3))
     states.set("sensor.indoor", "22.1", last_updated=now - timedelta(seconds=20))
     states.set(
@@ -64,6 +65,7 @@ def test_snapshot_exact_shape_and_values(base_config: dict) -> None:
     assert payload["observed_at"] == "2026-01-02T12:00:00Z"
     assert payload["source"] == "home_assistant"
     assert payload["sensors"]["t_sup_hp"] == 35.2
+    assert payload["sensors"]["t_sup_fh"] == 33.2
     assert payload["sensors"]["t_ret_hp"] == 31.4
     assert payload["sensors"]["t_ret_fh"] == 28.1
     assert payload["sensors"]["t_in_primary"] == 22.1
@@ -73,6 +75,7 @@ def test_snapshot_exact_shape_and_values(base_config: dict) -> None:
     assert payload["sensors"]["hp_mode_reported"] == "heat"
     assert payload["sensors"]["t_in_map"] == {"secondary_indoor": 21.5}
     assert payload["ages"]["t_sup_hp"] == 3
+    assert payload["ages"]["t_sup_fh"] == 3
     assert payload["ages"]["t_in_primary"] == 20
     assert payload["ages"]["hp_mode_reported"] == 3
     assert payload["ages"]["hp_target_temp_reported"] == 3
@@ -94,6 +97,7 @@ def test_availability_freshness_reports_zero_age_for_readable_values(
     states = FakeStates()
     states.set("sensor.supply", "35.2", last_updated=old, last_reported=old)
     states.set("sensor.return", "31.4", last_updated=old, last_reported=old)
+    states.set("sensor.floor_supply", "33.2", last_updated=old, last_reported=old)
     states.set("sensor.floor_return", "28.1", last_updated=old, last_reported=old)
     states.set("sensor.indoor", "22.1", last_updated=old, last_reported=old)
     states.set("sensor.indoor_bedroom", "21.5", last_updated=old, last_reported=old)
@@ -148,6 +152,7 @@ def test_availability_freshness_still_faults_unavailable_values(
     [
         ("sensor.supply", "unknown"),
         ("sensor.return", "unavailable"),
+        ("sensor.floor_supply", "NaN"),
         ("sensor.indoor", "not-a-number"),
         ("sensor.floor_return", "NaN"),
     ],
@@ -164,6 +169,7 @@ def test_invalid_values_are_null_with_floored_age(
     field = {
         "sensor.supply": "t_sup_hp",
         "sensor.return": "t_ret_hp",
+        "sensor.floor_supply": "t_sup_fh",
         "sensor.indoor": "t_in_primary",
         "sensor.floor_return": "t_ret_fh",
     }[entity_id]
@@ -186,6 +192,7 @@ def test_missing_entities_and_optional_map(base_config: dict) -> None:
     states = FakeStates()
     _set_standard_states(states, now)
     states.remove("sensor.floor_return")
+    states.remove("sensor.floor_supply")
     states.remove("sensor.comp_actual_freq")
     states.remove("sensor.comp_target_freq")
     states.remove("sensor.indoor_bedroom")
@@ -193,6 +200,7 @@ def test_missing_entities_and_optional_map(base_config: dict) -> None:
     payload = built.payload
 
     assert payload["sensors"]["t_ret_fh"] is None
+    assert payload["sensors"]["t_sup_fh"] is None
     assert payload["sensors"]["comp_freq_hz"] is None
     assert payload["sensors"]["comp_target_freq_hz"] is None
     assert payload["sensors"]["t_in_map"] == {}

@@ -116,6 +116,7 @@ async def _set_states(hass) -> None:
     )
     hass.states.async_set("sensor.supply", "35.2", timestamp=now.timestamp())
     hass.states.async_set("sensor.return", "31.4", timestamp=now.timestamp())
+    hass.states.async_set("sensor.floor_supply", "33.2", timestamp=now.timestamp())
     hass.states.async_set("sensor.floor_return", "28.1", timestamp=now.timestamp())
     hass.states.async_set("sensor.indoor", "22.1", timestamp=now.timestamp())
     hass.states.async_set("sensor.indoor_bedroom", "21.5", timestamp=now.timestamp())
@@ -415,6 +416,22 @@ async def test_missing_floor_return_and_compressor_do_not_trigger_fallback(
     assert fake.posted[-1]["sensors"]["t_ret_fh"] is None
     assert fake.posted[-1]["sensors"]["comp_freq_hz"] is None
     assert fake.posted[-1]["sensors"]["comp_target_freq_hz"] == 45.0
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_missing_floor_supply_does_not_trigger_fallback(
+    hass, base_config: dict
+) -> None:
+    await _set_states(hass)
+    hass.states.async_remove("sensor.floor_supply")
+    entry = await _setup_entry(hass, base_config, entry_id="bridge_entry_floor_supply")
+    runtime = entry.runtime_data
+    fake = FakeBridgeClient.instances[-1]
+
+    assert runtime.watchdog.state == "CONNECTED"
+    assert runtime.watchdog.episode is None
+    assert fake.posted[-1]["sensors"]["t_sup_fh"] is None
+    assert fake.posted[-1]["sensors"]["t_sup_hp"] == 35.2
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
@@ -759,6 +776,7 @@ async def test_repeated_unchanged_readings_stay_fresh_via_last_reported(
     # Remaining entities are fresh.
     for entity_id in (
         "sensor.return",
+        "sensor.floor_supply",
         "sensor.floor_return",
         "sensor.indoor",
         "sensor.indoor_bedroom",
